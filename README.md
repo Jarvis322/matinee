@@ -17,70 +17,82 @@
 
 Stock TV home screens fill most of the screen with promoted shows and ads. Matinee shows only the apps you installed, in the order you choose, and picks up where you left off.
 
+![Matinee home screen](play/assets/ui/grid.jpg)
+
+## Pick up where you left off
+
+**Continue watching** shows what each app last played, with cover art and how much is left, so one press takes you back. It works with apps that share what they play, such as YouTube, Netflix, Disney+ and Spotify. Covers come from the app itself or, by title, from TMDB.
+
+![Continue watching](play/assets/ui/continue-watching.jpg)
+
 ## Two layouts
 
-**Row.** The focused app's name sits large on the left, the screen takes on its colour, and your last played show appears on the right.
+**Grid** (the default): a favorites shelf above every other app. While the shelf has focus, the last played show fills the top of the screen. Turn the shelf off for a plain app grid.
 
-![Row layout](play/assets/screenshots/1-home.png)
+**Row**: the focused app's name sits large on the left, the screen takes on its colour, and its last played show appears on the right.
 
-**Grid** (the default). A favorites shelf with every other app below it. While the shelf has focus, the last played show appears above it.
-
-| | |
+| Grid | Row |
 |---|---|
-| ![Grid layout with last played](play/assets/grid-light-shelf.png) | ![Grid layout, all apps](play/assets/grid-light-apps.png) |
+| ![Grid layout](play/assets/ui/all-apps-inputs.jpg) | ![Row layout](play/assets/ui/row.jpg) |
 
 Switch between them in **Settings → Home screen → Layout**.
 
-## Features
+## Make it yours
 
-- **Your apps, your order.** Hold OK on a card to move it or remove it. Phone-style apps that some TV boxes ship, such as satellite or IPTV players, can be added from the app list.
-- **Make it yours.** Hold OK on a card for a menu: move, rename, change its picture, put it in a folder, lock it with a parental PIN, or hide it. Pictures are chosen as files, so Matinee needs no storage permission.
-- **Wallpapers.** Eight built-in wallpapers, an optional slowly moving light, or a picture file of your own, with a Liquid Glass look that shows the wallpaper through the shelf and menus.
-- **Parental PIN.** Lock apps, and optionally settings and home screen changes, behind a 4-digit PIN.
-- **Last played.** Title, artwork and progress from apps that share their media session, with a Continue watching row. Stored only on the TV.
-- **Screensaver.** Your wallpaper with a large clock that moves to a new corner every minute.
-- **Live TV and HDMI inputs.** TVs with a built-in antenna, cable or satellite tuner get a Live TV shortcut that opens the TV's own broadcast. Each HDMI input shows the connected device's name and whether it is on or in standby (HDMI-CEC). Rename inputs and pick an icon.
-- **At a glance.** Clock, weather for a city you choose, network name and a quick download speed test.
+- **Wallpapers.** Eight built-in wallpapers with an optional slowly moving light, seven photos, or a picture of your own. The shelf and menus show the wallpaper through frosted glass.
+- **Every app, your way.** Hold OK on an app to move it, rename it, change its picture, put it in a folder, lock it with a PIN or hide it. Pictures are chosen as files, so Matinee needs no storage permission.
+- **Screensaver.** A large clock over your wallpaper that moves to a new corner every minute.
+
+| Wallpaper | App menu | Screensaver |
+|---|---|---|
+| ![Wallpaper](play/assets/ui/wallpaper.jpg) | ![App menu](play/assets/ui/app-menu.jpg) | ![Screensaver](play/assets/ui/screensaver.jpg) |
+
+## Everything on your TV in one place
+
+- **Inputs and Live TV.** Each HDMI input shows the connected device's name and whether it is on (HDMI-CEC); rename it and pick an icon. TVs with a tuner get a Live TV shortcut.
+- **At a glance.** Clock, weather for a city you pick, your network and a quick speed test in the top bar.
 - **One bell.** Play Store updates and new-device alerts in one place.
-- **Stays your home screen.** On TVs whose built-in launcher keeps Home, such as Google TV, an optional accessibility service opens Matinee when you press Home and whenever the TV brings back its own home screen. It sees only the Home key and when the built-in home screen opens, and never reads the screen.
+- **Profile menu.** AirPlay and Chromecast status, memory use with a button to close apps waiting in the background, and settings.
+- **App switcher.** Press Home twice for your recent apps and close the ones you don't need.
+- **Remote keys.** Give remote buttons an action: open an app or input, the app switcher, turn the screen off, free up memory.
+- **Parental PIN.** Lock apps, and optionally settings and home screen changes, behind a 4-digit PIN.
 - **Seven languages.** English, Türkçe, Español, Français, Deutsch, 日本語 and 简体中文, switchable inside the app.
 - **No account, no ads, no analytics.**
 
-| Edit mode | Profile menu | Settings |
-|---|---|---|
-| ![Edit mode](play/assets/screenshots/2-edit-mode.png) | ![Profile menu](play/assets/screenshots/3-profile-menu.png) | ![Settings](play/assets/screenshots/4-settings.png) |
+| Profile menu | Setup |
+|---|---|
+| ![Profile menu](play/assets/ui/profile-menu.jpg) | ![Setup](play/assets/ui/setup.jpg) |
 
 ## Install
 
 Install Matinee from [Google Play](https://play.google.com/store/apps/details?id=com.yigitcan.matinee), or search for Matinee in the Play Store on your TV.
 
-To sideload instead, download the APK from the [latest release](https://github.com/Jarvis322/matinee/releases/latest). Prefer Google Play if you want the Home button option: Android 13 and later block accessibility permissions for apps installed from a file, so it would not stay on.
+To sideload instead, download the APK from the [latest release](https://github.com/Jarvis322/matinee/releases/latest); it checks GitHub for updates and installs them when you ask. On Android 13 and later, Android blocks accessibility permissions for apps installed from a file, so the Home button option needs Automatic ADB (below) or the Google Play version.
 
 Requires Google TV or Android TV 8 or later.
 
 ## After installing
 
-Open Matinee once, then go to **Settings** (the profile button at the top right, then **Settings**). **Home screen → Setup** shows the steps below in one place, with which of them are still missing.
+Open Matinee, then go to **Settings → Home screen → Setup** (the profile button at the top right, then **Settings**). It shows what Matinee needs from the TV, which of it is missing, and turns each one on:
 
-1. **Make Matinee the home screen.** Go to **Home screen → Default home screen** and choose Matinee in the TV's dialog.
-   Google TV and some other TVs don't let you change the default home app, so do step 2 as well.
-2. **Turn on the Home button.** Go to **Home screen → Home button opens Matinee** and read the explanation. On the TV's accessibility screen that opens, choose **Matinee Home button** and turn it on.
-   From then on, pressing Home, waking or restarting the TV, and backing out of an app all land on Matinee.
-   This needs the Google Play version on Android 13 and later.
-3. **Allow notification access.** Go to **Home screen → Notification access** and turn it on for Matinee. This powers last played, the AirPlay and Chromecast status, and Play Store update alerts.
-4. **Optional.** Pick your weather city and profile name under **Home screen**. Switch the layout or card style there too. Change the language under **About → Language**.
+1. **Default home screen.** Choose Matinee in the TV's dialog. Google TV and some other TVs don't let you change the default home app, so turn on the Home button as well.
+2. **Home button opens Matinee.** An optional accessibility service that opens Matinee when you press Home and whenever the TV brings back its own home screen. It sees only remote key presses and when the built-in home screen opens, and never reads the screen.
+3. **Notification access.** Powers Continue watching, the AirPlay and Chromecast status and Play Store update alerts. Matinee reads only what is playing and Play Store update notifications.
+4. **Automatic ADB** (optional). Matinee connects to the TV's own debugging port once, after you allow it on the TV, and grants itself what Android otherwise only allows from a computer. From then on it turns the items above on by itself, also on TVs whose settings lack those screens, and turns the Home button back on if the TV switches it off. Nothing leaves the TV.
+5. **Screensaver.** Make Matinee the screensaver; select it again to go back to the TV's own.
 
-If the TV's accessibility list ever shows **Matinee Home button** as off while it is on, turn it off and on again.
+Pick your weather city, profile name, wallpaper and layout under **Home screen**, and the language under **About → Language**.
 
 ## Build
 
-Kotlin and Jetpack Compose. You need JDK 17 or later and the Android SDK (compile SDK 35).
+Kotlin and Jetpack Compose, with a little native code for the AirPlay receiver. You need JDK 17 or later and the Android SDK with compile SDK 35, NDK 29 and CMake 3.31.6.
 
 ```bash
-./gradlew assembleDebug
-adb install app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleGithubDebug
+adb install app/build/outputs/apk/github/debug/app-github-debug.apk
 ```
 
+The `github` flavor updates itself from GitHub releases; the `play` flavor is the Google Play build. Cover art from TMDB needs a read token in `~/.matinee-signing/api.properties` as `tmdbReadToken`; without it, Continue watching uses the apps' own pictures.
 
 ## License
 
