@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -81,7 +82,8 @@ fun ScreensaverScreen() {
 @Composable
 private fun Clock(settings: LauncherSettings) {
     val now = rememberNow(withSeconds = false)
-    val locale = Locale.getDefault()
+    // The service's own configuration carries the language picked in Matinee; Locale.getDefault() may be the TV's.
+    val locale = LocalConfiguration.current.locales[0]
     val datePattern = remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
     val time = now.format(DateTimeFormatter.ofPattern(if (settings.use24Hour) "HH:mm" else "h:mm", locale))
     val corner = CORNERS[now.minute % CORNERS.size]
