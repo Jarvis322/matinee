@@ -38,6 +38,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -83,12 +84,24 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
-internal fun TopBar(viewModel: LauncherViewModel, onOpenSettings: () -> Unit, modifier: Modifier) {
+internal fun TopBar(
+    viewModel: LauncherViewModel,
+    onOpenSettings: () -> Unit,
+    modifier: Modifier,
+    /** Lets the screen below hand focus to the bar directly, landing on its first control. */
+    entry: FocusRequester? = null,
+) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var notificationsOpen by remember { mutableStateOf(false) }
     var profileOpen by remember { mutableStateOf(false) }
     Box(modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().height(32.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(32.dp)
+                .then(if (entry != null) Modifier.focusRequester(entry).focusGroup() else Modifier),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             if (settings.showClock || settings.showWeather) {
                 ClockWeatherPill(viewModel, onOpenSettings)
             }

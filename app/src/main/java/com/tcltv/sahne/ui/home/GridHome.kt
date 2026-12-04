@@ -49,6 +49,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -136,6 +137,7 @@ internal fun GridHome(
     val continueItems by viewModel.continueWatching.collectAsStateWithLifecycle()
     val notificationAccess by viewModel.notificationAccess.collectAsStateWithLifecycle()
     val needsAccess = settings.showLastPlayed && !notificationAccess
+    val topBarFocus = remember { FocusRequester() }
     var selectedPackage by remember { mutableStateOf<String?>(null) }
     var liftedPackage by remember { mutableStateOf<String?>(null) }
     var focusRequest by remember { mutableStateOf(GridFocusRequest(null, 0)) }
@@ -186,7 +188,7 @@ internal fun GridHome(
         if (current != null && heroVisible) {
             GridHero(current, lastPlayed[current.packageName], viewModel, Modifier.graphicsLayer { alpha = heroAlpha.value })
         }
-        TopBar(viewModel, onOpenSettings, Modifier.padding(start = GRID_SIDE.dp, end = GRID_SIDE.dp, top = 30.dp))
+        TopBar(viewModel, onOpenSettings, Modifier.padding(start = GRID_SIDE.dp, end = GRID_SIDE.dp, top = 30.dp), entry = topBarFocus)
 
         // Without the shelf, its apps simply lead the grid.
         val shelf = if (shelfShown) apps.take(COLUMNS) else emptyList()
@@ -195,6 +197,12 @@ internal fun GridHome(
         val visibleInputs = (if (settings.hideDisconnectedInputs) inputs.filter { it.connected } else inputs)
             .takeIf { settings.showInputs }.orEmpty()
         val visibleLiveTv = liveTv.takeIf { settings.showInputs }.orEmpty()
+
+        val continueShown = (continueItems.isNotEmpty() || needsAccess) && liftedPackage == null
+        // A lifted card uses Up to move itself, so only plain focus is handed to the top bar.
+        fun moveUpToTopBar(event: KeyEvent): Boolean =
+            liftedPackage == null && event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp &&
+                runCatching { topBarFocus.requestFocus() }.isSuccess
 
         @Composable
         fun Cell(app: LaunchableApp?, isRowEnd: Boolean) {
@@ -261,8 +269,16 @@ internal fun GridHome(
                             ContinueAccessHint(viewModel, side = ROW_INSET.dp, modifier = Modifier.padding(top = 6.dp))
                         }
                     }
-                    itemsIndexed(cells.chunked(COLUMNS), key = { index, _ -> "row$index" }) { _, row ->
-                        CellRow(row, Modifier.padding(horizontal = ROW_INSET.dp)) { app, isRowEnd -> Cell(app, isRowEnd) }
+                    itemsIndexed(cells.chunked(COLUMNS), key = { index, _ -> "row$index" }) { index, row ->
+                        // Without the shelf or Continue watching above it, the first row sits right under the top
+                        // bar; some Android TV versions found nothing above it, which left Settings out of reach.
+                        val leadsGrid = index == 0 && shelf.isEmpty() && !continueShown
+                        CellRow(
+                            row,
+                            Modifier
+                                .padding(horizontal = ROW_INSET.dp)
+                                .then(if (leadsGrid) Modifier.onPreviewKeyEvent { event -> moveUpToTopBar(event) } else Modifier),
+                        ) { app, isRowEnd -> Cell(app, isRowEnd) }
                     }
                     if (visibleLiveTv.isNotEmpty() || visibleInputs.isNotEmpty()) {
                         item(key = "inputs") {
