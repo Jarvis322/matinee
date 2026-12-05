@@ -16,8 +16,8 @@ android {
         applicationId = "com.yigitcan.matinee"
         minSdk = 26
         targetSdk = 35
-        versionCode = 48
-        versionName = "1.6.23"
+        versionCode = 49
+        versionName = "1.6.24"
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a", "x86_64")
         }
