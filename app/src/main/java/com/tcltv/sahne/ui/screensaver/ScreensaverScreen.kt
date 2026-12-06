@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.tcltv.sahne.data.AppLanguage
 import com.tcltv.sahne.data.BuiltinWallpaper
 import com.tcltv.sahne.data.LauncherSettings
 import com.tcltv.sahne.data.ResolvedWallpaper
@@ -82,8 +83,11 @@ fun ScreensaverScreen() {
 @Composable
 private fun Clock(settings: LauncherSettings) {
     val now = rememberNow(withSeconds = false)
-    // The service's own configuration carries the language picked in Matinee; Locale.getDefault() may be the TV's.
-    val locale = LocalConfiguration.current.locales[0]
+    // The language picked in Matinee, read directly: the dream's own context must stay the service's, since a
+    // configuration context can't host its window on some TV boxes and left the screen black.
+    val context = LocalContext.current
+    val systemLocale = LocalConfiguration.current.locales[0]
+    val locale = remember(context, systemLocale) { AppLanguage.current(context).tag?.let(Locale::forLanguageTag) ?: systemLocale }
     val datePattern = remember(locale) { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale) }
     val time = now.format(DateTimeFormatter.ofPattern(if (settings.use24Hour) "HH:mm" else "h:mm", locale))
     val corner = CORNERS[now.minute % CORNERS.size]

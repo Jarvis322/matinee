@@ -1,6 +1,5 @@
 package com.tcltv.sahne.system
 
-import android.content.Context
 import android.service.dreams.DreamService
 import androidx.compose.ui.platform.ComposeView
 import androidx.lifecycle.Lifecycle
@@ -11,7 +10,6 @@ import androidx.savedstate.SavedStateRegistry
 import androidx.savedstate.SavedStateRegistryController
 import androidx.savedstate.SavedStateRegistryOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
-import com.tcltv.sahne.data.AppLanguage
 import com.tcltv.sahne.ui.screensaver.ScreensaverScreen
 
 /**
@@ -25,11 +23,6 @@ class ScreensaverService : DreamService(), LifecycleOwner, SavedStateRegistryOwn
 
     override val lifecycle: Lifecycle get() = registry
     override val savedStateRegistry: SavedStateRegistry get() = savedState.savedStateRegistry
-
-    // The same language the user picked in Matinee, for the date and anything else it shows.
-    override fun attachBaseContext(newBase: Context) {
-        super.attachBaseContext(AppLanguage.wrap(newBase))
-    }
 
     override fun onCreate() {
         super.onCreate()
