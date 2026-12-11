@@ -526,4 +526,7 @@
     <string name="screensaver_label">Horloge Matinee</string>
     <string name="continue_hint_title">Retrouvez ce que vous avez regardé</string>
     <string name="continue_hint_body">Matinee a besoin de l\'accès aux notifications pour remplir cette rangée. Appuyez sur OK pour l\'autoriser. Pour la masquer, désactivez Afficher la dernière lecture dans Paramètres → Écran d\'accueil.</string>
+    <string name="setting_snowfall">Neige</string>
+    <string name="setting_snowfall_sub">Une neige légère derrière vos applis et sur l\'écran de veille</string>
+    <string name="snowfall_auto">Automatique</string>
 </resources>

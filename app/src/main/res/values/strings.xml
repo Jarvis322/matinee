@@ -534,4 +534,7 @@
     <string name="screensaver_label">Matinee clock</string>
     <string name="continue_hint_title">See what you watched last</string>
     <string name="continue_hint_body">Matinee needs notification access to fill this row. Press OK to allow it. To hide this, turn off Show last played under Settings → Home screen.</string>
+    <string name="setting_snowfall">Snowfall</string>
+    <string name="setting_snowfall_sub">Gentle snow behind your apps and on the screensaver</string>
+    <string name="snowfall_auto">Automatic</string>
 </resources>

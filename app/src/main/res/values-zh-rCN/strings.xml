@@ -522,4 +522,7 @@
     <string name="screensaver_label">Matinee 时钟</string>
     <string name="continue_hint_title">在这里查看上次观看的内容</string>
     <string name="continue_hint_body">这一行需要 Matinee 的通知使用权。按 OK 允许。如需隐藏，请在 设置 → 主屏幕 中关闭“显示上次播放”。</string>
+    <string name="setting_snowfall">飘雪</string>
+    <string name="setting_snowfall_sub">在应用后面和屏幕保护程序上飘落的轻柔雪花</string>
+    <string name="snowfall_auto">自动</string>
 </resources>

@@ -114,6 +114,7 @@ import com.tcltv.sahne.data.CardTheme
 import com.tcltv.sahne.data.DeviceLogo
 import com.tcltv.sahne.data.HdmiInput
 import com.tcltv.sahne.data.HomeLayout
+import com.tcltv.sahne.data.Snowfall
 import com.tcltv.sahne.data.InputDetection
 import com.tcltv.sahne.data.TemperatureUnit
 import com.tcltv.sahne.data.WallpaperKey
@@ -548,6 +549,20 @@ private fun HomePanel(viewModel: LauncherViewModel, firstRow: FocusRequester, on
             stringResource(if (s.cardTheme == CardTheme.LIGHT) R.string.card_theme_light else R.string.card_theme_dark),
         ) {
             viewModel.update { setCardTheme(if (s.cardTheme == CardTheme.LIGHT) CardTheme.DARK else CardTheme.LIGHT) }
+        }
+        ValueRow(
+            R.string.setting_snowfall,
+            R.string.setting_snowfall_sub,
+            stringResource(
+                when (s.snowfall) {
+                    Snowfall.AUTO -> R.string.snowfall_auto
+                    Snowfall.ON -> R.string.switch_on
+                    Snowfall.OFF -> R.string.switch_off
+                },
+            ),
+        ) {
+            val next = Snowfall.entries[(s.snowfall.ordinal + 1) % Snowfall.entries.size]
+            viewModel.update { setSnowfall(next) }
         }
         ValueRow(R.string.setting_clock_format, null, stringResource(if (s.use24Hour) R.string.clock_24 else R.string.clock_12)) {
             viewModel.update { setUse24Hour(!s.use24Hour) }

@@ -1,6 +1,8 @@
 package com.tcltv.sahne.ui.home
 
 import androidx.activity.compose.BackHandler
+import com.tcltv.sahne.ui.isActive
+import com.tcltv.sahne.ui.SnowfallLayer
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.Crossfade
@@ -259,6 +261,7 @@ fun HomeScreen(viewModel: LauncherViewModel, resumeTick: Int, editRequest: Int, 
                     }
                 }
 
+                if (settings.snowfall.isActive() && !LocalReduceMotion.current) SnowfallLayer()
                 TopBar(viewModel, onOpenSettings, Modifier.padding(start = SIDE.dp, end = SIDE.dp, top = 30.dp))
 
                 if (current != null) {

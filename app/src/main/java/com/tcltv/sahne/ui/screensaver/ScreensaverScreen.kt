@@ -1,6 +1,8 @@
 package com.tcltv.sahne.ui.screensaver
 
 import android.graphics.Bitmap
+import com.tcltv.sahne.ui.isActive
+import com.tcltv.sahne.ui.SnowfallLayer
 import android.text.format.DateFormat
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.snap
@@ -76,6 +78,7 @@ fun ScreensaverScreen() {
             picture != null -> Image(picture.display, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             builtin != null -> StillWallpaper(builtin)
         }
+        if (s.snowfall.isActive() && !s.reduceMotion) SnowfallLayer()
         DesignCanvas { Clock(s) }
     }
 }

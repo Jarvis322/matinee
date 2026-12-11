@@ -524,4 +524,7 @@
     <string name="screensaver_label">Matinee saati</string>
     <string name="continue_hint_title">Son izlediklerin burada görünsün</string>
     <string name="continue_hint_body">Bu satır için Matinee\'nin bildirim erişimine ihtiyacı var. İzin vermek için OK\'a bas. Gizlemek için Ayarlar → Ana Ekran\'dan Son izlenenleri göster\'i kapat.</string>
+    <string name="setting_snowfall">Kar yağışı</string>
+    <string name="setting_snowfall_sub">Uygulamalarının arkasında ve ekran koruyucuda hafif kar</string>
+    <string name="snowfall_auto">Otomatik</string>
 </resources>

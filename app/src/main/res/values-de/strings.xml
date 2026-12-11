@@ -524,4 +524,7 @@
     <string name="screensaver_label">Matinee-Uhr</string>
     <string name="continue_hint_title">Sieh, was du zuletzt geschaut hast</string>
     <string name="continue_hint_body">Für diese Zeile braucht Matinee Benachrichtigungszugriff. Drücke OK, um ihn zu erlauben. Zum Ausblenden unter Einstellungen → Startbildschirm „Zuletzt gespielt anzeigen“ ausschalten.</string>
+    <string name="setting_snowfall">Schneefall</string>
+    <string name="setting_snowfall_sub">Sanfter Schnee hinter deinen Apps und im Bildschirmschoner</string>
+    <string name="snowfall_auto">Automatisch</string>
 </resources>

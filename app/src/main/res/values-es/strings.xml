@@ -526,4 +526,7 @@
     <string name="screensaver_label">Reloj de Matinee</string>
     <string name="continue_hint_title">Mira lo último que viste</string>
     <string name="continue_hint_body">Matinee necesita acceso a notificaciones para llenar esta fila. Pulsa OK para permitirlo. Para ocultarlo, desactiva Mostrar lo último reproducido en Configuración → Pantalla principal.</string>
+    <string name="setting_snowfall">Nevada</string>
+    <string name="setting_snowfall_sub">Nieve suave detrás de tus apps y en el salvapantallas</string>
+    <string name="snowfall_auto">Automático</string>
 </resources>

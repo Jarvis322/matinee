@@ -523,4 +523,7 @@
     <string name="screensaver_label">Matinee 時計</string>
     <string name="continue_hint_title">最後に見たものをここに表示</string>
     <string name="continue_hint_body">この列には Matinee の通知へのアクセスが必要です。OK を押して許可してください。非表示にするには 設定 → ホーム画面 で「最後に再生したものを表示」をオフにします。</string>
+    <string name="setting_snowfall">雪</string>
+    <string name="setting_snowfall_sub">アプリの背景とスクリーンセーバーに降るやさしい雪</string>
+    <string name="snowfall_auto">自動</string>
 </resources>

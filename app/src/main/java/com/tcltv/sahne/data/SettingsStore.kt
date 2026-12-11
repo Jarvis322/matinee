@@ -24,6 +24,9 @@ enum class TemperatureUnit { CELSIUS, FAHRENHEIT }
 
 enum class CardTheme { DARK, LIGHT }
 
+/** Seasonal snow on the home screen; Automatic lets it fall from December to mid-January. */
+enum class Snowfall { AUTO, ON, OFF }
+
 /** ROW: large title with one app row and last played. GRID: a favorites shelf above a grid of every app. */
 enum class HomeLayout { ROW, GRID }
 
@@ -42,6 +45,7 @@ data class LauncherSettings(
     val liquidGlass: Boolean = false,
     val airplayReceiver: Boolean = false,
     val cardTheme: CardTheme = CardTheme.LIGHT,
+    val snowfall: Snowfall = Snowfall.AUTO,
     val homeLayout: HomeLayout = HomeLayout.GRID,
     /** Grid layout: the favorites shelf and the large title above it; off starts the screen with the app grid. */
     val favoritesShelf: Boolean = true,
@@ -109,6 +113,7 @@ class SettingsStore(private val context: Context) {
         val liquidGlass = booleanPreferencesKey("liquid_glass")
         val airplayReceiver = booleanPreferencesKey("airplay_receiver")
         val cardTheme = stringPreferencesKey("card_theme")
+        val snowfall = stringPreferencesKey("snowfall")
         val homeLayout = stringPreferencesKey("home_layout")
         val favoritesShelf = booleanPreferencesKey("favorites_shelf")
         val showClock = booleanPreferencesKey("show_clock")
@@ -188,6 +193,7 @@ class SettingsStore(private val context: Context) {
             liquidGlass = this[Keys.liquidGlass] ?: defaults.liquidGlass,
             airplayReceiver = this[Keys.airplayReceiver] ?: defaults.airplayReceiver,
             cardTheme = CardTheme.entries.firstOrNull { it.name == this[Keys.cardTheme] } ?: defaults.cardTheme,
+            snowfall = Snowfall.entries.firstOrNull { it.name == this[Keys.snowfall] } ?: defaults.snowfall,
             homeLayout = HomeLayout.entries.firstOrNull { it.name == this[Keys.homeLayout] } ?: defaults.homeLayout,
             favoritesShelf = this[Keys.favoritesShelf] ?: defaults.favoritesShelf,
             showClock = this[Keys.showClock] ?: defaults.showClock,
@@ -258,6 +264,7 @@ class SettingsStore(private val context: Context) {
     suspend fun setLiquidGlass(value: Boolean) = edit { it[Keys.liquidGlass] = value }
     suspend fun setAirplayReceiver(value: Boolean) = edit { it[Keys.airplayReceiver] = value }
     suspend fun setCardTheme(value: CardTheme) = edit { it[Keys.cardTheme] = value.name }
+    suspend fun setSnowfall(value: Snowfall) = edit { it[Keys.snowfall] = value.name }
     suspend fun setHomeLayout(value: HomeLayout) = edit { it[Keys.homeLayout] = value.name }
     suspend fun setFavoritesShelf(value: Boolean) = edit { it[Keys.favoritesShelf] = value }
     suspend fun setShowClock(value: Boolean) = edit { it[Keys.showClock] = value }

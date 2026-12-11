@@ -1,6 +1,8 @@
 package com.tcltv.sahne.ui.home
 
 import androidx.activity.compose.BackHandler
+import com.tcltv.sahne.ui.isActive
+import com.tcltv.sahne.ui.SnowfallLayer
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -138,6 +140,7 @@ internal fun GridHome(
     val notificationAccess by viewModel.notificationAccess.collectAsStateWithLifecycle()
     val needsAccess = settings.showLastPlayed && !notificationAccess
     val topBarFocus = remember { FocusRequester() }
+    val snowing = settings.snowfall.isActive() && !LocalReduceMotion.current
     var selectedPackage by remember { mutableStateOf<String?>(null) }
     var liftedPackage by remember { mutableStateOf<String?>(null) }
     var focusRequest by remember { mutableStateOf(GridFocusRequest(null, 0)) }
@@ -188,6 +191,7 @@ internal fun GridHome(
         if (current != null && heroVisible) {
             GridHero(current, lastPlayed[current.packageName], viewModel, Modifier.graphicsLayer { alpha = heroAlpha.value })
         }
+        if (snowing) SnowfallLayer()
         TopBar(viewModel, onOpenSettings, Modifier.padding(start = GRID_SIDE.dp, end = GRID_SIDE.dp, top = 30.dp), entry = topBarFocus)
 
         // Without the shelf, its apps simply lead the grid.
