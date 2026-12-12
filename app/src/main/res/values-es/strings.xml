@@ -554,4 +554,9 @@
     <string name="setting_hero_logo_sub">Muestra el logo de la app seleccionada sobre el estante</string>
     <string name="setting_watch_next_access">Lista para seguir de otras apps</string>
     <string name="setting_watch_next_access_sub">Muestra lo que apps como HBO Max guardan en la lista Seguir viendo de la TV</string>
+    <string name="continue_resume">Sigue donde lo dejaste</string>
+    <string name="continue_play">Continuar</string>
+    <string name="continue_open_hint">%1$s · OK para abrir</string>
+    <string name="continue_almost_done">¡Casi listo! · %1$d min</string>
+    <string name="continue_counter">%1$d / %2$d</string>
 </resources>

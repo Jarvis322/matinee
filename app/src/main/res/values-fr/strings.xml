@@ -554,4 +554,9 @@
     <string name="setting_hero_logo_sub">Affiche le logo de l\'appli sélectionnée au-dessus de l\'étagère</string>
     <string name="setting_watch_next_access">Reprise des autres applis</string>
     <string name="setting_watch_next_access_sub">Affiche ce que des applis comme HBO Max enregistrent dans la liste Reprendre de la TV</string>
+    <string name="continue_resume">Reprendre là où vous en étiez</string>
+    <string name="continue_play">Reprendre</string>
+    <string name="continue_open_hint">%1$s · OK pour ouvrir</string>
+    <string name="continue_almost_done">Presque fini ! · %1$d min</string>
+    <string name="continue_counter">%1$d / %2$d</string>
 </resources>
