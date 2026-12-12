@@ -529,4 +529,23 @@
     <string name="setting_snowfall">Nevada</string>
     <string name="setting_snowfall_sub">Nieve suave detrás de tus apps y en el salvapantallas</string>
     <string name="snowfall_auto">Automático</string>
+    <string name="setting_rows">Filas</string>
+    <string name="setting_rows_sub">Tus propias filas, como Deportes o Niños. Añade una app desde su menú (mantén pulsado OK).</string>
+    <string name="rows_none">Ninguna</string>
+    <string name="note_rows">Mantén pulsado OK en una app y elige Añadir a fila. Al quitar una fila, sus apps vuelven a la cuadrícula.</string>
+    <string name="row_default_name">Fila</string>
+    <string name="row_rename">Cambiar nombre</string>
+    <string name="row_move_up">Subir</string>
+    <string name="row_move_down">Bajar</string>
+    <string name="row_delete">Quitar fila</string>
+    <plurals name="row_app_count">
+        <item quantity="one">%d app</item>
+        <item quantity="many">%d apps</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="menu_add_to_row">Añadir a fila</string>
+    <string name="menu_new_row">Nueva fila</string>
+    <string name="menu_remove_from_row">Quitar de la fila</string>
+    <string name="prompt_new_row_title">Nombre de la nueva fila</string>
+    <string name="section_other_apps">Otras apps</string>
 </resources>

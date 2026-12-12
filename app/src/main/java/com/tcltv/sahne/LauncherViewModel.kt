@@ -40,6 +40,7 @@ import androidx.lifecycle.viewModelScope
 import com.tcltv.sahne.data.AppCatalog
 import com.tcltv.sahne.data.UserImages
 import com.tcltv.sahne.data.HomeApps
+import com.tcltv.sahne.data.AppRow
 import com.tcltv.sahne.data.FolderEdits
 import com.tcltv.sahne.airplay.AirPlayReceiver
 import com.tcltv.sahne.airplay.AirPlayService
@@ -1079,15 +1080,17 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun moveApp(packageName: String, delta: Int) = update {
         orderLock.withLock {
             val current = settings.first()
-            val visible = AppCatalog.ordered(allApps.value, current).map { it.packageName }.toMutableList()
+            // Cards in rows of their own move within their row; the main grid moves among the rest.
+            val rowed = current.rows.flatMap { it.apps }.toSet()
+            val visible = AppCatalog.ordered(allApps.value, current).map { it.packageName }.filter { it !in rowed }.toMutableList()
             val from = visible.indexOf(packageName)
             // Checked before coerceIn, which throws on the empty range an empty list gives.
             if (from < 0) return@withLock
             val to = (from + delta).coerceIn(0, visible.lastIndex)
             if (from == to) return@withLock
             visible.add(to, visible.removeAt(from))
-            val hidden = AppCatalog.orderedIncludingHidden(allApps.value, current).map { it.packageName }.filter { it !in visible }
-            setAppOrder(visible + hidden)
+            val rest = AppCatalog.orderedIncludingHidden(allApps.value, current).map { it.packageName }.filter { it !in visible }
+            setAppOrder(visible + rest)
         }
     }
 
@@ -1145,6 +1148,65 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     private suspend fun currentOrder(): List<String> =
         AppCatalog.orderedIncludingHidden(allApps.value, settings.first()).map { it.packageName }
+
+    /** Puts a card into a row of its own, taking it out of any other row first. */
+    fun addToRow(rowId: String, key: String) = update {
+        customizeLock.withLock {
+            val rows = settings.first().rows.map { it.copy(apps = it.apps - key) }
+            setRows(rows.map { if (it.id == rowId) it.copy(apps = it.apps + key) else it })
+        }
+    }
+
+    fun createRow(name: String, key: String) = update {
+        customizeLock.withLock {
+            val rows = settings.first().rows.map { it.copy(apps = it.apps - key) }
+            setRows(rows + AppRow(AppRow.newId(), name.trim(), listOf(key)))
+        }
+    }
+
+    fun removeFromRow(key: String) = update {
+        customizeLock.withLock { setRows(settings.first().rows.map { it.copy(apps = it.apps - key) }) }
+    }
+
+    fun renameRow(rowId: String, name: String) = update {
+        customizeLock.withLock { setRows(settings.first().rows.map { if (it.id == rowId) it.copy(name = name.trim()) else it }) }
+    }
+
+    /** Moves a whole row up (negative) or down (positive) among the rows. */
+    fun moveRow(rowId: String, delta: Int) = update {
+        customizeLock.withLock {
+            val rows = settings.first().rows.toMutableList()
+            val from = rows.indexOfFirst { it.id == rowId }
+            if (from < 0) return@withLock
+            val to = (from + delta).coerceIn(0, rows.lastIndex)
+            if (from != to) {
+                rows.add(to, rows.removeAt(from))
+                setRows(rows)
+            }
+        }
+    }
+
+    /** The row goes away; its apps return to the main grid. */
+    fun deleteRow(rowId: String) = update {
+        customizeLock.withLock { setRows(settings.first().rows.filterNot { it.id == rowId }) }
+    }
+
+    /** Moves a card among the cards of its row that are on screen; ones not shown keep their place after them. */
+    fun moveInRow(rowId: String, key: String, delta: Int) = update {
+        customizeLock.withLock {
+            val rows = settings.first().rows
+            val row = rows.firstOrNull { it.id == rowId } ?: return@withLock
+            val shown = apps.value.map { it.packageName }.toSet()
+            val visible = row.apps.filter { it in shown }.toMutableList()
+            val from = visible.indexOf(key)
+            if (from < 0) return@withLock
+            val to = (from + delta).coerceIn(0, visible.lastIndex)
+            if (from == to) return@withLock
+            visible.add(to, visible.removeAt(from))
+            val updated = row.copy(apps = visible + row.apps.filter { it !in shown })
+            setRows(rows.map { if (it.id == rowId) updated else it })
+        }
+    }
 
     fun createFolder(packageName: String, name: String) = update {
         customizeLock.withLock {

@@ -525,4 +525,21 @@
     <string name="setting_snowfall">飘雪</string>
     <string name="setting_snowfall_sub">在应用后面和屏幕保护程序上飘落的轻柔雪花</string>
     <string name="snowfall_auto">自动</string>
+    <string name="setting_rows">行</string>
+    <string name="setting_rows_sub">你自己的行，例如体育或儿童。在应用的菜单中（长按 OK）添加。</string>
+    <string name="rows_none">无</string>
+    <string name="note_rows">在应用上长按 OK，选择“添加到行”。删除某一行后，其中的应用会回到主网格。</string>
+    <string name="row_default_name">行</string>
+    <string name="row_rename">重命名</string>
+    <string name="row_move_up">上移</string>
+    <string name="row_move_down">下移</string>
+    <string name="row_delete">删除行</string>
+    <plurals name="row_app_count">
+        <item quantity="other">%d 个应用</item>
+    </plurals>
+    <string name="menu_add_to_row">添加到行</string>
+    <string name="menu_new_row">新建行</string>
+    <string name="menu_remove_from_row">从行中移除</string>
+    <string name="prompt_new_row_title">为新行命名</string>
+    <string name="section_other_apps">其他应用</string>
 </resources>

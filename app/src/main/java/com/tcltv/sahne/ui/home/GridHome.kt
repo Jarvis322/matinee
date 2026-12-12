@@ -194,10 +194,18 @@ internal fun GridHome(
         if (snowing) SnowfallLayer()
         TopBar(viewModel, onOpenSettings, Modifier.padding(start = GRID_SIDE.dp, end = GRID_SIDE.dp, top = 30.dp), entry = topBarFocus)
 
+        // Apps the user put in rows of their own appear there, and leave the shelf and the main grid.
+        val customRows = remember(settings.rows, apps) {
+            settings.rows.mapNotNull { row ->
+                row.apps.mapNotNull { key -> apps.firstOrNull { it.packageName == key } }.takeIf { it.isNotEmpty() }?.let { row to it }
+            }
+        }
+        val rowed = remember(customRows) { customRows.flatMap { (_, members) -> members.map { it.packageName } }.toSet() }
+        val free = remember(apps, rowed) { apps.filter { it.packageName !in rowed } }
         // Without the shelf, its apps simply lead the grid.
-        val shelf = if (shelfShown) apps.take(COLUMNS) else emptyList()
+        val shelf = if (shelfShown) free.take(COLUMNS) else emptyList()
         // Null marks the add-app tile, shown only when there are apps left to add and the user hasn't turned it off.
-        val cells: List<LaunchableApp?> = apps.drop(shelf.size) + if (hiddenApps.isNotEmpty() && settings.showAddTile) listOf(null) else emptyList()
+        val cells: List<LaunchableApp?> = free.drop(shelf.size) + if (hiddenApps.isNotEmpty() && settings.showAddTile) listOf(null) else emptyList()
         val visibleInputs = (if (settings.hideDisconnectedInputs) inputs.filter { it.connected } else inputs)
             .takeIf { settings.showInputs }.orEmpty()
         val visibleLiveTv = liveTv.takeIf { settings.showInputs }.orEmpty()
@@ -209,7 +217,7 @@ internal fun GridHome(
                 runCatching { topBarFocus.requestFocus() }.isSuccess
 
         @Composable
-        fun Cell(app: LaunchableApp?, isRowEnd: Boolean) {
+        fun Cell(app: LaunchableApp?, isRowEnd: Boolean, onMove: (Int) -> Unit = { delta -> app?.let { viewModel.moveApp(it.packageName, delta) } }) {
             if (app == null) {
                 AddTile(enabled = liftedPackage == null, isRowEnd = isRowEnd, onClick = { showAddDialog = true })
             } else {
@@ -229,7 +237,7 @@ internal fun GridHome(
                         }
                     },
                     onLongPress = { if (liftedPackage == null) onOpenMenu(app) },
-                    onMove = { delta -> viewModel.moveApp(app.packageName, delta) },
+                    onMove = onMove,
                 )
             }
         }
@@ -273,10 +281,43 @@ internal fun GridHome(
                             ContinueAccessHint(viewModel, side = ROW_INSET.dp, modifier = Modifier.padding(top = 6.dp))
                         }
                     }
+                    // Without the shelf or Continue watching above it, the first row sits right under the top bar; some
+                    // Android TV versions found nothing above it, which left Settings out of reach.
+                    val nothingAbove = shelf.isEmpty() && !continueShown
+                    customRows.forEachIndexed { rowIndex, (row, members) ->
+                        item(key = "custom-${row.id}") {
+                            Column(Modifier.padding(top = 6.dp)) {
+                                BasicText(
+                                    row.name.ifBlank { stringResource(R.string.row_default_name) },
+                                    style = interStyle(12.sp, 600, Color.White.copy(alpha = 0.62f)),
+                                    modifier = Modifier.padding(start = ROW_INSET.dp, bottom = 10.dp),
+                                )
+                                members.chunked(COLUMNS).forEachIndexed { line, chunk ->
+                                    val leads = nothingAbove && rowIndex == 0 && line == 0
+                                    CellRow(
+                                        chunk,
+                                        Modifier
+                                            .padding(horizontal = ROW_INSET.dp)
+                                            .padding(top = if (line > 0) 10.dp else 0.dp)
+                                            .then(if (leads) Modifier.onPreviewKeyEvent { event -> moveUpToTopBar(event) } else Modifier),
+                                    ) { app, isRowEnd ->
+                                        Cell(app, isRowEnd) { delta -> app?.let { viewModel.moveInRow(row.id, it.packageName, delta) } }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (customRows.isNotEmpty() && cells.isNotEmpty()) {
+                        item(key = "allAppsTitle") {
+                            BasicText(
+                                stringResource(R.string.section_other_apps),
+                                style = interStyle(12.sp, 600, Color.White.copy(alpha = 0.62f)),
+                                modifier = Modifier.padding(start = ROW_INSET.dp, top = 6.dp),
+                            )
+                        }
+                    }
                     itemsIndexed(cells.chunked(COLUMNS), key = { index, _ -> "row$index" }) { index, row ->
-                        // Without the shelf or Continue watching above it, the first row sits right under the top
-                        // bar; some Android TV versions found nothing above it, which left Settings out of reach.
-                        val leadsGrid = index == 0 && shelf.isEmpty() && !continueShown
+                        val leadsGrid = index == 0 && nothingAbove && customRows.isEmpty()
                         CellRow(
                             row,
                             Modifier

@@ -44,7 +44,9 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.tcltv.sahne.LauncherViewModel
 import com.tcltv.sahne.R
+import com.tcltv.sahne.data.AppRow
 import com.tcltv.sahne.data.Folder
+import com.tcltv.sahne.data.HomeLayout
 import com.tcltv.sahne.data.LaunchableApp
 import com.tcltv.sahne.ui.GlassStyle
 import com.tcltv.sahne.ui.ImagePicker
@@ -74,6 +76,7 @@ fun rememberAppMenuState() = remember { AppMenuState() }
 private sealed interface Prompt {
     data class Rename(val app: LaunchableApp) : Prompt
     data class NewFolder(val app: LaunchableApp) : Prompt
+    data class NewRow(val app: LaunchableApp) : Prompt
 }
 
 /**
@@ -87,6 +90,7 @@ fun AppMenuHost(viewModel: LauncherViewModel, state: AppMenuState, cardTheme: co
     val openFolderId by viewModel.openFolderId.collectAsStateWithLifecycle()
     var prompt by remember { mutableStateOf<Prompt?>(null) }
     var pickFolder by remember { mutableStateOf(false) }
+    var pickRow by remember { mutableStateOf(false) }
     var lockAfterPin by remember { mutableStateOf<LaunchableApp?>(null) }
     var pickIconFor by remember { mutableStateOf<LaunchableApp?>(null) }
 
@@ -110,8 +114,23 @@ fun AppMenuHost(viewModel: LauncherViewModel, state: AppMenuState, cardTheme: co
         val dismiss = {
             state.target = null
             pickFolder = false
+            pickRow = false
         }
-        if (pickFolder) {
+        val currentRow = settings.rows.firstOrNull { app.packageName in it.apps }
+        if (pickRow) {
+            RowPicker(
+                rows = settings.rows.filterNot { it.id == currentRow?.id },
+                onPick = { row ->
+                    viewModel.addToRow(row.id, app.packageName)
+                    dismiss()
+                },
+                onNew = {
+                    prompt = Prompt.NewRow(app)
+                    dismiss()
+                },
+                onBack = { pickRow = false },
+            )
+        } else if (pickFolder) {
             FolderPicker(
                 folders = settings.folders,
                 onPick = { folder ->
@@ -189,6 +208,21 @@ fun AppMenuHost(viewModel: LauncherViewModel, state: AppMenuState, cardTheme: co
                     app.folderId?.let(viewModel::deleteFolder)
                     dismiss()
                 },
+                rowsEnabled = settings.homeLayout == HomeLayout.GRID,
+                inRow = currentRow != null,
+                hasOtherRows = settings.rows.any { it.id != currentRow?.id },
+                onAddToRow = {
+                    if (settings.rows.none { it.id != currentRow?.id }) {
+                        prompt = Prompt.NewRow(app)
+                        dismiss()
+                    } else {
+                        pickRow = true
+                    }
+                },
+                onRemoveFromRow = {
+                    viewModel.removeFromRow(app.packageName)
+                    dismiss()
+                },
             )
         }
     }
@@ -200,6 +234,15 @@ fun AppMenuHost(viewModel: LauncherViewModel, state: AppMenuState, cardTheme: co
                 initial = current.app.label,
                 onConfirm = {
                     viewModel.renameApp(current.app.packageName, it)
+                    prompt = null
+                },
+                onDismiss = { prompt = null },
+            )
+            is Prompt.NewRow -> TextPrompt(
+                title = stringResource(R.string.prompt_new_row_title),
+                initial = "",
+                onConfirm = {
+                    viewModel.createRow(it, current.app.packageName)
                     prompt = null
                 },
                 onDismiss = { prompt = null },
@@ -260,6 +303,11 @@ private fun AppMenu(
     onHide: () -> Unit,
     onInfo: () -> Unit,
     onDeleteFolder: () -> Unit,
+    rowsEnabled: Boolean,
+    inRow: Boolean,
+    hasOtherRows: Boolean,
+    onAddToRow: () -> Unit,
+    onRemoveFromRow: () -> Unit,
 ) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
@@ -284,6 +332,26 @@ private fun AppMenu(
             if (!inFolder) MenuRow(stringResource(R.string.menu_hide), onClick = onHide)
             MenuRow(stringResource(R.string.app_info), onClick = onInfo)
         }
+        // Rows hold folders as well as apps, so both can be put in one and taken out again.
+        if (!inFolder && rowsEnabled) {
+            MenuRow(stringResource(if (hasOtherRows) R.string.menu_add_to_row else R.string.menu_new_row), onClick = onAddToRow)
+            if (inRow) MenuRow(stringResource(R.string.menu_remove_from_row), onClick = onRemoveFromRow)
+        }
+    }
+}
+
+@Composable
+private fun RowPicker(rows: List<AppRow>, onPick: (AppRow) -> Unit, onNew: () -> Unit, onBack: () -> Unit) {
+    val first = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+    MenuDialog(title = stringResource(R.string.menu_add_to_row), onDismiss = onBack) {
+        rows.forEachIndexed { index, row ->
+            MenuRow(
+                row.name.ifBlank { stringResource(R.string.row_default_name) },
+                if (index == 0) Modifier.focusRequester(first) else Modifier,
+            ) { onPick(row) }
+        }
+        MenuRow(stringResource(R.string.menu_new_row), if (rows.isEmpty()) Modifier.focusRequester(first) else Modifier, onClick = onNew)
     }
 }
 
@@ -348,7 +416,7 @@ private fun MenuRow(label: String, modifier: Modifier = Modifier, onClick: () ->
 
 /** A name entry on a panel of its own: the keyboard's check mark moves on to OK. */
 @Composable
-private fun TextPrompt(title: String, initial: String, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun TextPrompt(title: String, initial: String, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(initial) }
     val field = remember { FocusRequester() }
     val ok = remember { FocusRequester() }

@@ -293,7 +293,7 @@ private fun ChoiceList(options: List<Pair<String, KeyAction>>, current: KeyActio
 }
 
 @Composable
-private fun SettingsDialog(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
+internal fun SettingsDialog(title: String, onDismiss: () -> Unit, content: @Composable () -> Unit) {
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Column(
             Modifier

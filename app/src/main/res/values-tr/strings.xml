@@ -527,4 +527,22 @@
     <string name="setting_snowfall">Kar yağışı</string>
     <string name="setting_snowfall_sub">Uygulamalarının arkasında ve ekran koruyucuda hafif kar</string>
     <string name="snowfall_auto">Otomatik</string>
+    <string name="setting_rows">Satırlar</string>
+    <string name="setting_rows_sub">Spor, Çocuklar gibi kendi satırların. Bir uygulamayı uzun basma menüsünden ekle.</string>
+    <string name="rows_none">Yok</string>
+    <string name="note_rows">Bir uygulamada OK\'a basılı tut ve Satıra ekle\'yi seç. Bir satırı kaldırınca uygulamaları ana ızgaraya döner.</string>
+    <string name="row_default_name">Satır</string>
+    <string name="row_rename">Yeniden adlandır</string>
+    <string name="row_move_up">Yukarı taşı</string>
+    <string name="row_move_down">Aşağı taşı</string>
+    <string name="row_delete">Satırı kaldır</string>
+    <plurals name="row_app_count">
+        <item quantity="one">%d uygulama</item>
+        <item quantity="other">%d uygulama</item>
+    </plurals>
+    <string name="menu_add_to_row">Satıra ekle</string>
+    <string name="menu_new_row">Yeni satır</string>
+    <string name="menu_remove_from_row">Satırdan çıkar</string>
+    <string name="prompt_new_row_title">Yeni satıra ad ver</string>
+    <string name="section_other_apps">Diğer uygulamalar</string>
 </resources>

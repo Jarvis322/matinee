@@ -83,6 +83,7 @@ data class LauncherSettings(
     val memoryCleanExclusions: Set<String> = emptySet(),
     val appOverrides: Map<String, AppOverride> = emptyMap(),
     val folders: List<Folder> = emptyList(),
+    val rows: List<AppRow> = emptyList(),
     val parental: Parental = Parental(),
     /** "" for the colour that follows the focused app, else a [WallpaperKey]. */
     val wallpaper: String = "",
@@ -151,6 +152,7 @@ class SettingsStore(private val context: Context) {
         val userWallpapers = stringPreferencesKey("user_wallpapers")
         val appOverrides = stringPreferencesKey("app_overrides")
         val folders = stringPreferencesKey("folders")
+        val rows = stringPreferencesKey("app_rows")
         val pinHash = stringPreferencesKey("pin_hash")
         val pinSalt = stringPreferencesKey("pin_salt")
         val pinKind = stringPreferencesKey("pin_kind")
@@ -235,6 +237,7 @@ class SettingsStore(private val context: Context) {
             userWallpapers = this[Keys.userWallpapers]?.split('|')?.filter { it.isNotBlank() } ?: defaults.userWallpapers,
             appOverrides = CustomizationJson.decodeOverrides(this[Keys.appOverrides]),
             folders = CustomizationJson.decodeFolders(this[Keys.folders]),
+            rows = CustomizationJson.decodeRows(this[Keys.rows]),
             parental = Parental(
                 pinHash = this[Keys.pinHash],
                 pinSalt = this[Keys.pinSalt],
@@ -318,6 +321,7 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setAppOverrides(value: Map<String, AppOverride>) = edit { it[Keys.appOverrides] = CustomizationJson.encodeOverrides(value) }
     suspend fun setFolders(value: List<Folder>) = edit { it[Keys.folders] = CustomizationJson.encodeFolders(value) }
+    suspend fun setRows(value: List<AppRow>) = edit { it[Keys.rows] = CustomizationJson.encodeRows(value) }
 
     suspend fun setPin(hash: String, salt: String, kind: PinKind) = edit {
         it[Keys.pinHash] = hash

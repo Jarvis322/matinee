@@ -35,6 +35,13 @@ data class Folder(val id: String, val name: String, val apps: List<String>) {
     }
 }
 
+/** A row of its own on the grid home screen, such as "Sports"; [apps] are card keys (apps or folders) in row order. */
+data class AppRow(val id: String, val name: String, val apps: List<String>) {
+    companion object {
+        fun newId(): String = UUID.randomUUID().toString().take(8)
+    }
+}
+
 internal object CustomizationJson {
     fun encodeOverrides(map: Map<String, AppOverride>): String {
         val root = JSONObject()
@@ -72,6 +79,25 @@ internal object CustomizationJson {
             put(JSONObject().put("id", f.id).put("name", f.name).put("apps", JSONArray(f.apps)))
         }
     }.toString()
+
+    fun encodeRows(rows: List<AppRow>): String = JSONArray().apply {
+        rows.forEach { r -> put(JSONObject().put("id", r.id).put("name", r.name).put("apps", JSONArray(r.apps))) }
+    }.toString()
+
+    fun decodeRows(text: String?): List<AppRow> {
+        if (text.isNullOrBlank()) return emptyList()
+        return try {
+            val array = JSONArray(text)
+            (0 until array.length()).mapNotNull { i ->
+                val o = array.optJSONObject(i) ?: return@mapNotNull null
+                val id = o.optString("id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val apps = o.optJSONArray("apps")?.let { a -> (0 until a.length()).map { a.getString(it) } }.orEmpty()
+                AppRow(id, o.optString("name"), apps)
+            }
+        } catch (e: JSONException) {
+            emptyList()
+        }
+    }
 
     fun decodeFolders(text: String?): List<Folder> {
         if (text.isNullOrBlank()) return emptyList()

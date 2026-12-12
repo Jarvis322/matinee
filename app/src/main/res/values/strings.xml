@@ -537,4 +537,22 @@
     <string name="setting_snowfall">Snowfall</string>
     <string name="setting_snowfall_sub">Gentle snow behind your apps and on the screensaver</string>
     <string name="snowfall_auto">Automatic</string>
+    <string name="setting_rows">Rows</string>
+    <string name="setting_rows_sub">Your own rows, such as Sports or Kids. Add an app to one from its long-press menu.</string>
+    <string name="rows_none">None</string>
+    <string name="note_rows">Hold OK on an app and choose Add to row. Removing a row sends its apps back to the main grid.</string>
+    <string name="row_default_name">Row</string>
+    <string name="row_rename">Rename</string>
+    <string name="row_move_up">Move up</string>
+    <string name="row_move_down">Move down</string>
+    <string name="row_delete">Remove row</string>
+    <plurals name="row_app_count">
+        <item quantity="one">%d app</item>
+        <item quantity="other">%d apps</item>
+    </plurals>
+    <string name="menu_add_to_row">Add to row</string>
+    <string name="menu_new_row">New row</string>
+    <string name="menu_remove_from_row">Remove from row</string>
+    <string name="prompt_new_row_title">Name the new row</string>
+    <string name="section_other_apps">Other apps</string>
 </resources>

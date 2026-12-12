@@ -128,6 +128,7 @@ import com.tcltv.sahne.ui.TintedIcon
 import com.tcltv.sahne.ui.glass
 import com.tcltv.sahne.ui.home.CinematicBackground
 import com.tcltv.sahne.ui.home.NeutralAccent
+import com.tcltv.sahne.ui.home.TextPrompt
 import com.tcltv.sahne.ui.home.TopBar
 import com.tcltv.sahne.ui.home.profileColorCount
 import com.tcltv.sahne.ui.interStyle
@@ -161,6 +162,7 @@ private sealed interface SubPage {
     data object LockedApps : SubPage
     data object Wallpaper : SubPage
     data object Setup : SubPage
+    data object Rows : SubPage
 }
 
 private val Divider = Color.White.copy(alpha = 0.06f)
@@ -256,6 +258,7 @@ fun SettingsScreen(viewModel: LauncherViewModel, onClose: () -> Unit, onEditApps
                     SubPage.LockedApps -> stringResource(R.string.setting_locked_apps)
                     SubPage.Wallpaper -> stringResource(R.string.setting_wallpaper)
                     SubPage.Setup -> stringResource(R.string.setting_setup)
+                    SubPage.Rows -> stringResource(R.string.setting_rows)
                     is SubPage.InputEditor -> stringResource(R.string.edit_input)
                     is SubPage.KeyEditor -> keyName(page.keyCode)
                 },
@@ -275,6 +278,7 @@ fun SettingsScreen(viewModel: LauncherViewModel, onClose: () -> Unit, onEditApps
                 SubPage.LockedApps -> LockedAppsPage(viewModel, panelRequester)
                 SubPage.Wallpaper -> WallpaperPage(viewModel, panelRequester)
                 SubPage.Setup -> SetupPage(viewModel, panelRequester)
+                SubPage.Rows -> RowsPage(viewModel, panelRequester)
             }
         }
 
@@ -542,6 +546,12 @@ private fun HomePanel(viewModel: LauncherViewModel, firstRow: FocusRequester, on
             ToggleRow(R.string.setting_favorites_shelf, R.string.setting_favorites_shelf_sub, s.favoritesShelf) {
                 viewModel.update { setFavoritesShelf(it) }
             }
+            ValueRow(
+                stringResource(R.string.setting_rows),
+                stringResource(R.string.setting_rows_sub),
+                if (s.rows.isEmpty()) stringResource(R.string.rows_none) else s.rows.size.toString(),
+                Modifier.opensPage(SubPage.Rows),
+            ) { open(SubPage.Rows) }
         }
         ValueRow(
             R.string.setting_card_theme,
@@ -1432,6 +1442,64 @@ private fun NotificationAccessRow(viewModel: LauncherViewModel) {
         stringResource(if (granted) R.string.switch_on else R.string.switch_off),
     ) {
         viewModel.requestNotificationAccess()
+    }
+}
+
+/**
+ * The user's own rows on the grid home screen. Apps go into a row from their long-press menu; here a row is renamed,
+ * moved up or down among the rows, or removed, which sends its apps back to the main grid.
+ */
+@Composable
+private fun RowsPage(viewModel: LauncherViewModel, firstRow: FocusRequester) {
+    val s by viewModel.settings.collectAsStateWithLifecycle()
+    var editing by remember { mutableStateOf<String?>(null) }
+    var renaming by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { runCatching { firstRow.requestFocus() } }
+    PanelList {
+        s.rows.forEachIndexed { index, row ->
+            ValueRow(
+                row.name.ifBlank { stringResource(R.string.row_default_name) },
+                pluralStringResource(R.plurals.row_app_count, row.apps.size, row.apps.size),
+                null,
+                if (index == 0) Modifier.focusRequester(firstRow) else Modifier,
+            ) { editing = row.id }
+        }
+        if (s.rows.isEmpty()) {
+            // Nothing to focus otherwise; the note still has to be reachable for the page to make sense.
+            ValueRow(stringResource(R.string.rows_none), null, null, Modifier.focusRequester(firstRow)) { }
+        }
+        Note(R.string.note_rows)
+    }
+    val row = s.rows.firstOrNull { it.id == editing }
+    if (row != null) {
+        val index = s.rows.indexOf(row)
+        SettingsDialog(row.name.ifBlank { stringResource(R.string.row_default_name) }, onDismiss = { editing = null }) {
+            val first = remember { FocusRequester() }
+            LaunchedEffect(row.id) { runCatching { first.requestFocus() } }
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                DialogButton(stringResource(R.string.row_rename), Modifier.focusRequester(first)) {
+                    renaming = row.id
+                    editing = null
+                }
+                if (index > 0) DialogButton(stringResource(R.string.row_move_up), Modifier) { viewModel.moveRow(row.id, -1) }
+                if (index < s.rows.lastIndex) DialogButton(stringResource(R.string.row_move_down), Modifier) { viewModel.moveRow(row.id, 1) }
+                DialogButton(stringResource(R.string.row_delete), Modifier) {
+                    viewModel.deleteRow(row.id)
+                    editing = null
+                }
+            }
+        }
+    }
+    s.rows.firstOrNull { it.id == renaming }?.let { target ->
+        TextPrompt(
+            title = stringResource(R.string.row_rename),
+            initial = target.name,
+            onConfirm = {
+                viewModel.renameRow(target.id, it)
+                renaming = null
+            },
+            onDismiss = { renaming = null },
+        )
     }
 }
 

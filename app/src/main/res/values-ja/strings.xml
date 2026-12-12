@@ -526,4 +526,21 @@
     <string name="setting_snowfall">雪</string>
     <string name="setting_snowfall_sub">アプリの背景とスクリーンセーバーに降るやさしい雪</string>
     <string name="snowfall_auto">自動</string>
+    <string name="setting_rows">列</string>
+    <string name="setting_rows_sub">スポーツやキッズなど、自分だけの列。アプリのメニュー（OK を長押し）から追加します。</string>
+    <string name="rows_none">なし</string>
+    <string name="note_rows">アプリで OK を長押しし、「列に追加」を選びます。列を削除すると、アプリはメインのグリッドに戻ります。</string>
+    <string name="row_default_name">列</string>
+    <string name="row_rename">名前を変更</string>
+    <string name="row_move_up">上へ移動</string>
+    <string name="row_move_down">下へ移動</string>
+    <string name="row_delete">列を削除</string>
+    <plurals name="row_app_count">
+        <item quantity="other">%d 個のアプリ</item>
+    </plurals>
+    <string name="menu_add_to_row">列に追加</string>
+    <string name="menu_new_row">新しい列</string>
+    <string name="menu_remove_from_row">列から外す</string>
+    <string name="prompt_new_row_title">新しい列の名前</string>
+    <string name="section_other_apps">その他のアプリ</string>
 </resources>

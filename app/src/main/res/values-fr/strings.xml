@@ -529,4 +529,23 @@
     <string name="setting_snowfall">Neige</string>
     <string name="setting_snowfall_sub">Une neige légère derrière vos applis et sur l\'écran de veille</string>
     <string name="snowfall_auto">Automatique</string>
+    <string name="setting_rows">Rangées</string>
+    <string name="setting_rows_sub">Vos propres rangées, comme Sport ou Enfants. Ajoutez une appli depuis son menu (maintenez OK).</string>
+    <string name="rows_none">Aucune</string>
+    <string name="note_rows">Maintenez OK sur une appli et choisissez Ajouter à une rangée. Supprimer une rangée renvoie ses applis dans la grille.</string>
+    <string name="row_default_name">Rangée</string>
+    <string name="row_rename">Renommer</string>
+    <string name="row_move_up">Monter</string>
+    <string name="row_move_down">Descendre</string>
+    <string name="row_delete">Supprimer la rangée</string>
+    <plurals name="row_app_count">
+        <item quantity="one">%d appli</item>
+        <item quantity="many">%d applis</item>
+        <item quantity="other">%d applis</item>
+    </plurals>
+    <string name="menu_add_to_row">Ajouter à une rangée</string>
+    <string name="menu_new_row">Nouvelle rangée</string>
+    <string name="menu_remove_from_row">Retirer de la rangée</string>
+    <string name="prompt_new_row_title">Nom de la nouvelle rangée</string>
+    <string name="section_other_apps">Autres applis</string>
 </resources>

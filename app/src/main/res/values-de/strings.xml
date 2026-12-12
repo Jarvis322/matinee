@@ -527,4 +527,22 @@
     <string name="setting_snowfall">Schneefall</string>
     <string name="setting_snowfall_sub">Sanfter Schnee hinter deinen Apps und im Bildschirmschoner</string>
     <string name="snowfall_auto">Automatisch</string>
+    <string name="setting_rows">Zeilen</string>
+    <string name="setting_rows_sub">Eigene Zeilen wie Sport oder Kinder. Füge eine App über ihr Menü (OK gedrückt halten) hinzu.</string>
+    <string name="rows_none">Keine</string>
+    <string name="note_rows">Halte OK auf einer App gedrückt und wähle Zu Zeile hinzufügen. Entfernst du eine Zeile, kehren ihre Apps ins Raster zurück.</string>
+    <string name="row_default_name">Zeile</string>
+    <string name="row_rename">Umbenennen</string>
+    <string name="row_move_up">Nach oben</string>
+    <string name="row_move_down">Nach unten</string>
+    <string name="row_delete">Zeile entfernen</string>
+    <plurals name="row_app_count">
+        <item quantity="one">%d App</item>
+        <item quantity="other">%d Apps</item>
+    </plurals>
+    <string name="menu_add_to_row">Zu Zeile hinzufügen</string>
+    <string name="menu_new_row">Neue Zeile</string>
+    <string name="menu_remove_from_row">Aus Zeile entfernen</string>
+    <string name="prompt_new_row_title">Name der neuen Zeile</string>
+    <string name="section_other_apps">Weitere Apps</string>
 </resources>
