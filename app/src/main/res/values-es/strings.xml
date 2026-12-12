@@ -548,4 +548,8 @@
     <string name="menu_remove_from_row">Quitar de la fila</string>
     <string name="prompt_new_row_title">Nombre de la nueva fila</string>
     <string name="section_other_apps">Otras apps</string>
+    <string name="setting_hide_top_bar">Ocultar la barra superior</string>
+    <string name="setting_hide_top_bar_sub">El reloj, la campana y el perfil aparecen solo al subir hasta ellos</string>
+    <string name="setting_hero_logo">Logo de la app si no hay nada que seguir viendo</string>
+    <string name="setting_hero_logo_sub">Muestra el logo de la app seleccionada sobre el estante</string>
 </resources>

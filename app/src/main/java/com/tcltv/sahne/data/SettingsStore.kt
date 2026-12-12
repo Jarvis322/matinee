@@ -46,6 +46,10 @@ data class LauncherSettings(
     val airplayReceiver: Boolean = false,
     val cardTheme: CardTheme = CardTheme.LIGHT,
     val snowfall: Snowfall = Snowfall.AUTO,
+    /** The clock, bell and profile bar shows only while it has focus. */
+    val hideTopBar: Boolean = false,
+    /** An app with nothing to continue shows its logo in the grid's top area. */
+    val heroLogo: Boolean = true,
     val homeLayout: HomeLayout = HomeLayout.GRID,
     /** Grid layout: the favorites shelf and the large title above it; off starts the screen with the app grid. */
     val favoritesShelf: Boolean = true,
@@ -115,6 +119,8 @@ class SettingsStore(private val context: Context) {
         val airplayReceiver = booleanPreferencesKey("airplay_receiver")
         val cardTheme = stringPreferencesKey("card_theme")
         val snowfall = stringPreferencesKey("snowfall")
+        val hideTopBar = booleanPreferencesKey("hide_top_bar")
+        val heroLogo = booleanPreferencesKey("hero_logo")
         val homeLayout = stringPreferencesKey("home_layout")
         val favoritesShelf = booleanPreferencesKey("favorites_shelf")
         val showClock = booleanPreferencesKey("show_clock")
@@ -196,6 +202,8 @@ class SettingsStore(private val context: Context) {
             airplayReceiver = this[Keys.airplayReceiver] ?: defaults.airplayReceiver,
             cardTheme = CardTheme.entries.firstOrNull { it.name == this[Keys.cardTheme] } ?: defaults.cardTheme,
             snowfall = Snowfall.entries.firstOrNull { it.name == this[Keys.snowfall] } ?: defaults.snowfall,
+            hideTopBar = this[Keys.hideTopBar] ?: defaults.hideTopBar,
+            heroLogo = this[Keys.heroLogo] ?: defaults.heroLogo,
             homeLayout = HomeLayout.entries.firstOrNull { it.name == this[Keys.homeLayout] } ?: defaults.homeLayout,
             favoritesShelf = this[Keys.favoritesShelf] ?: defaults.favoritesShelf,
             showClock = this[Keys.showClock] ?: defaults.showClock,
@@ -268,6 +276,8 @@ class SettingsStore(private val context: Context) {
     suspend fun setAirplayReceiver(value: Boolean) = edit { it[Keys.airplayReceiver] = value }
     suspend fun setCardTheme(value: CardTheme) = edit { it[Keys.cardTheme] = value.name }
     suspend fun setSnowfall(value: Snowfall) = edit { it[Keys.snowfall] = value.name }
+    suspend fun setHideTopBar(value: Boolean) = edit { it[Keys.hideTopBar] = value }
+    suspend fun setHeroLogo(value: Boolean) = edit { it[Keys.heroLogo] = value }
     suspend fun setHomeLayout(value: HomeLayout) = edit { it[Keys.homeLayout] = value.name }
     suspend fun setFavoritesShelf(value: Boolean) = edit { it[Keys.favoritesShelf] = value }
     suspend fun setShowClock(value: Boolean) = edit { it[Keys.showClock] = value }

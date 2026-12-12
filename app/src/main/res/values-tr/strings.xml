@@ -545,4 +545,8 @@
     <string name="menu_remove_from_row">Satırdan çıkar</string>
     <string name="prompt_new_row_title">Yeni satıra ad ver</string>
     <string name="section_other_apps">Diğer uygulamalar</string>
+    <string name="setting_hide_top_bar">Üst şeridi gizle</string>
+    <string name="setting_hide_top_bar_sub">Saat, zil ve profil yalnızca yukarı çıkınca görünür</string>
+    <string name="setting_hero_logo">Devam edilecek bir şey yoksa uygulama logosu</string>
+    <string name="setting_hero_logo_sub">Odaktaki uygulamanın logosu rafın üstünde görünür</string>
 </resources>

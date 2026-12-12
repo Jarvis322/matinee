@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.text.format.DateFormat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
@@ -90,11 +91,17 @@ internal fun TopBar(
     modifier: Modifier,
     /** Lets the screen below hand focus to the bar directly, landing on its first control. */
     entry: FocusRequester? = null,
+    /** On the home screens the user may keep the bar out of sight until they move up to it. */
+    canHide: Boolean = false,
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     var notificationsOpen by remember { mutableStateOf(false) }
     var profileOpen by remember { mutableStateOf(false) }
-    Box(modifier.fillMaxWidth()) {
+    var hasFocus by remember { mutableStateOf(false) }
+    val shown = !(canHide && settings.hideTopBar) || hasFocus || notificationsOpen || profileOpen
+    val barAlpha by animateFloatAsState(if (shown) 1f else 0f, if (LocalReduceMotion.current) snap() else tween(220), label = "topBar")
+    // Hidden, the bar stays focusable: moving up to it brings it back, so Settings is always within reach.
+    Box(modifier.fillMaxWidth().graphicsLayer { alpha = barAlpha }.onFocusChanged { hasFocus = it.hasFocus }) {
         Row(
             Modifier
                 .fillMaxWidth()

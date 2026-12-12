@@ -560,6 +560,14 @@ private fun HomePanel(viewModel: LauncherViewModel, firstRow: FocusRequester, on
         ) {
             viewModel.update { setCardTheme(if (s.cardTheme == CardTheme.LIGHT) CardTheme.DARK else CardTheme.LIGHT) }
         }
+        ToggleRow(R.string.setting_hide_top_bar, R.string.setting_hide_top_bar_sub, s.hideTopBar) {
+            viewModel.update { setHideTopBar(it) }
+        }
+        if (s.homeLayout == HomeLayout.GRID) {
+            ToggleRow(R.string.setting_hero_logo, R.string.setting_hero_logo_sub, s.heroLogo) {
+                viewModel.update { setHeroLogo(it) }
+            }
+        }
         ValueRow(
             R.string.setting_snowfall,
             R.string.setting_snowfall_sub,

@@ -555,4 +555,8 @@
     <string name="menu_remove_from_row">Remove from row</string>
     <string name="prompt_new_row_title">Name the new row</string>
     <string name="section_other_apps">Other apps</string>
+    <string name="setting_hide_top_bar">Hide the top bar</string>
+    <string name="setting_hide_top_bar_sub">The clock, bell and profile show only when you move up to them</string>
+    <string name="setting_hero_logo">App logo when there\'s nothing to continue</string>
+    <string name="setting_hero_logo_sub">Shows the focused app\'s logo above the shelf</string>
 </resources>

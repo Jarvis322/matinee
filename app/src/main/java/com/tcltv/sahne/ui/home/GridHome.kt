@@ -173,6 +173,13 @@ internal fun GridHome(
             menu.moveRequest = null
         }
     }
+    // A card that changed rows is recomposed in another part of the grid; focus follows it there once the rows are saved.
+    LaunchedEffect(settings.rows) {
+        menu.focusAfterRowChange?.let {
+            requestFocus(it)
+            menu.focusAfterRowChange = null
+        }
+    }
     // A moved card is recomposed at its new place (often in another row), so focus is handed to it once the order lands.
     LaunchedEffect(apps) { liftedPackage?.let(::requestFocus) }
     BackHandler(enabled = liftedPackage != null) { liftedPackage = null }
@@ -189,10 +196,10 @@ internal fun GridHome(
     Box(Modifier.fillMaxSize()) {
         CinematicBackground(accent)
         if (current != null && heroVisible) {
-            GridHero(current, lastPlayed[current.packageName], viewModel, Modifier.graphicsLayer { alpha = heroAlpha.value })
+            GridHero(current, lastPlayed[current.packageName], viewModel, Modifier.graphicsLayer { alpha = heroAlpha.value }, showLogo = settings.heroLogo)
         }
         if (snowing) SnowfallLayer()
-        TopBar(viewModel, onOpenSettings, Modifier.padding(start = GRID_SIDE.dp, end = GRID_SIDE.dp, top = 30.dp), entry = topBarFocus)
+        TopBar(viewModel, onOpenSettings, Modifier.padding(start = GRID_SIDE.dp, end = GRID_SIDE.dp, top = 30.dp), entry = topBarFocus, canHide = true)
 
         // Apps the user put in rows of their own appear there, and leave the shelf and the main grid.
         val customRows = remember(settings.rows, apps) {

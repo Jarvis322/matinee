@@ -545,4 +545,8 @@
     <string name="menu_remove_from_row">Aus Zeile entfernen</string>
     <string name="prompt_new_row_title">Name der neuen Zeile</string>
     <string name="section_other_apps">Weitere Apps</string>
+    <string name="setting_hide_top_bar">Obere Leiste ausblenden</string>
+    <string name="setting_hide_top_bar_sub">Uhr, Glocke und Profil erscheinen erst, wenn du nach oben gehst</string>
+    <string name="setting_hero_logo">App-Logo, wenn nichts weiterzuschauen ist</string>
+    <string name="setting_hero_logo_sub">Zeigt das Logo der gewählten App über der Leiste</string>
 </resources>

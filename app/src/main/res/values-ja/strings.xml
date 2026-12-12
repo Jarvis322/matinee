@@ -543,4 +543,8 @@
     <string name="menu_remove_from_row">列から外す</string>
     <string name="prompt_new_row_title">新しい列の名前</string>
     <string name="section_other_apps">その他のアプリ</string>
+    <string name="setting_hide_top_bar">上部のバーを隠す</string>
+    <string name="setting_hide_top_bar_sub">時計・ベル・プロフィールは上に移動したときだけ表示</string>
+    <string name="setting_hero_logo">続きがないときはアプリのロゴ</string>
+    <string name="setting_hero_logo_sub">選択中のアプリのロゴを棚の上に表示</string>
 </resources>

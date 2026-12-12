@@ -542,4 +542,8 @@
     <string name="menu_remove_from_row">从行中移除</string>
     <string name="prompt_new_row_title">为新行命名</string>
     <string name="section_other_apps">其他应用</string>
+    <string name="setting_hide_top_bar">隐藏顶部栏</string>
+    <string name="setting_hide_top_bar_sub">时钟、铃铛和个人资料仅在移到上方时显示</string>
+    <string name="setting_hero_logo">无可继续内容时显示应用标志</string>
+    <string name="setting_hero_logo_sub">在收藏栏上方显示所选应用的标志</string>
 </resources>

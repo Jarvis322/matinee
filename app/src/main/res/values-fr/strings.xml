@@ -548,4 +548,8 @@
     <string name="menu_remove_from_row">Retirer de la rangée</string>
     <string name="prompt_new_row_title">Nom de la nouvelle rangée</string>
     <string name="section_other_apps">Autres applis</string>
+    <string name="setting_hide_top_bar">Masquer la barre du haut</string>
+    <string name="setting_hide_top_bar_sub">L\'horloge, la cloche et le profil n\'apparaissent que si vous montez jusqu\'à eux</string>
+    <string name="setting_hero_logo">Logo de l\'appli s\'il n\'y a rien à reprendre</string>
+    <string name="setting_hero_logo_sub">Affiche le logo de l\'appli sélectionnée au-dessus de l\'étagère</string>
 </resources>

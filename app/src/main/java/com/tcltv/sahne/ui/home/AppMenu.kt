@@ -68,6 +68,9 @@ data class MenuTarget(val app: LaunchableApp, val inFolder: Boolean)
 class AppMenuState {
     var target by mutableStateOf<MenuTarget?>(null)
     var moveRequest by mutableStateOf<String?>(null)
+
+    /** A card that just changed rows, so the home screen can keep focus on it at its new place. */
+    var focusAfterRowChange by mutableStateOf<String?>(null)
 }
 
 @Composable
@@ -121,6 +124,7 @@ fun AppMenuHost(viewModel: LauncherViewModel, state: AppMenuState, cardTheme: co
             RowPicker(
                 rows = settings.rows.filterNot { it.id == currentRow?.id },
                 onPick = { row ->
+                    state.focusAfterRowChange = app.packageName
                     viewModel.addToRow(row.id, app.packageName)
                     dismiss()
                 },
@@ -220,6 +224,7 @@ fun AppMenuHost(viewModel: LauncherViewModel, state: AppMenuState, cardTheme: co
                     }
                 },
                 onRemoveFromRow = {
+                    state.focusAfterRowChange = app.packageName
                     viewModel.removeFromRow(app.packageName)
                     dismiss()
                 },
@@ -242,6 +247,7 @@ fun AppMenuHost(viewModel: LauncherViewModel, state: AppMenuState, cardTheme: co
                 title = stringResource(R.string.prompt_new_row_title),
                 initial = "",
                 onConfirm = {
+                    state.focusAfterRowChange = current.app.packageName
                     viewModel.createRow(it, current.app.packageName)
                     prompt = null
                 },

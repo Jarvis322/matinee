@@ -23,6 +23,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
@@ -46,8 +48,33 @@ import com.tcltv.sahne.ui.interStyle
  * nothing played yet show only their name over the tinted backdrop.
  */
 @Composable
-internal fun GridHero(app: LaunchableApp, entry: LastPlayed?, viewModel: LauncherViewModel, modifier: Modifier) {
+internal fun GridHero(app: LaunchableApp, entry: LastPlayed?, viewModel: LauncherViewModel, modifier: Modifier, showLogo: Boolean = false) {
     Box(modifier.fillMaxSize()) {
+        // An app with nothing to continue would leave the top half bare; its own banner fills it instead.
+        if (showLogo) {
+            Crossfade(
+                targetState = if (entry == null) app else null,
+                animationSpec = if (LocalReduceMotion.current) snap() else tween(400),
+                label = "heroLogo",
+            ) { shown ->
+                val picture = shown?.banner ?: shown?.icon
+                if (picture != null) {
+                    Box(Modifier.fillMaxSize().padding(end = 48.dp, top = 96.dp), contentAlignment = Alignment.TopEnd) {
+                        Image(
+                            picture,
+                            contentDescription = null,
+                            contentScale = ContentScale.Fit,
+                            filterQuality = FilterQuality.High,
+                            modifier = Modifier
+                                .width(LOGO_WIDTH.dp)
+                                .height((LOGO_WIDTH * 9 / 16).dp)
+                                .shadow(24.dp, RoundedCornerShape(18.dp))
+                                .clip(RoundedCornerShape(18.dp)),
+                        )
+                    }
+                }
+            }
+        }
         // Ends a little below the shelf's top edge, so artwork never sits behind the app grid. Its bottom is faded out
         // with an alpha mask rather than a colour, so it melts into the coloured backdrop and the glass shelf.
         Box(
@@ -120,6 +147,7 @@ internal fun GridHero(app: LaunchableApp, entry: LastPlayed?, viewModel: Launche
 }
 
 private const val ARTWORK_OVERLAP = 60
+private const val LOGO_WIDTH = 340
 private val HERO_FADE_HEIGHT = 170.dp
 private const val TITLE_GAP = 22
 
