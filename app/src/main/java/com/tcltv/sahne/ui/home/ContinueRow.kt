@@ -197,7 +197,7 @@ private fun ExpandedCard(item: ContinueItem, focused: Boolean, viewModel: Launch
             .fillMaxHeight()
             .shadow(if (focused) 24.dp else 8.dp, shape)
             .clip(shape)
-            .background(Brush.linearGradient(listOf(lerp(accent, Color.Black, 0.62f), lerp(accent, Color.Black, 0.86f))))
+            .background(Brush.linearGradient(listOf(lerp(accent, Color.Black, 0.48f), lerp(accent, Color.Black, 0.8f))))
             .border(if (focused) 2.dp else 1.dp, Color.White.copy(alpha = if (focused) 0.92f else 0.14f), shape)
             .padding(12.dp),
     ) {
