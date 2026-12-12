@@ -547,4 +547,6 @@
     <string name="setting_hide_top_bar_sub">時計・ベル・プロフィールは上に移動したときだけ表示</string>
     <string name="setting_hero_logo">続きがないときはアプリのロゴ</string>
     <string name="setting_hero_logo_sub">選択中のアプリのロゴを棚の上に表示</string>
+    <string name="setting_watch_next_access">他のアプリの続きリスト</string>
+    <string name="setting_watch_next_access_sub">HBO Max などのアプリがテレビの「続きを見る」に保存した内容を表示</string>
 </resources>

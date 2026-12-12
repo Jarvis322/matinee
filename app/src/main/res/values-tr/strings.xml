@@ -549,4 +549,6 @@
     <string name="setting_hide_top_bar_sub">Saat, zil ve profil yalnızca yukarı çıkınca görünür</string>
     <string name="setting_hero_logo">Devam edilecek bir şey yoksa uygulama logosu</string>
     <string name="setting_hero_logo_sub">Odaktaki uygulamanın logosu rafın üstünde görünür</string>
+    <string name="setting_watch_next_access">Diğer uygulamaların devam listesi</string>
+    <string name="setting_watch_next_access_sub">HBO Max gibi uygulamaların TV\'nin İzlemeye devam et listesine kaydettiklerini gösterir</string>
 </resources>

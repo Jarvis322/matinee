@@ -103,6 +103,7 @@ import com.tcltv.sahne.HomeKeyProblem
 import com.tcltv.sahne.LauncherViewModel
 import com.tcltv.sahne.R
 import com.tcltv.sahne.UpdateCheck
+import com.tcltv.sahne.data.WatchNext
 import com.tcltv.sahne.data.AppLanguage
 import com.tcltv.sahne.data.BuiltinWallpaper
 import com.tcltv.sahne.data.AppCatalog
@@ -604,6 +605,7 @@ private fun HomePanel(viewModel: LauncherViewModel, firstRow: FocusRequester, on
         ToggleRow(R.string.setting_last_played, R.string.setting_last_played_sub, s.showLastPlayed) {
             viewModel.update { setShowLastPlayed(it) }
         }
+        if (s.showLastPlayed) WatchNextAccessRow(viewModel)
         ToggleRow(R.string.setting_tmdb_artwork, R.string.setting_tmdb_artwork_sub, s.tmdbArtwork) {
             viewModel.update { setTmdbArtwork(it) }
         }
@@ -1453,6 +1455,33 @@ private fun NotificationAccessRow(viewModel: LauncherViewModel) {
     }
 }
 
+/** Lets Continue watching show what apps such as HBO Max publish to the TV's Watch Next list. */
+@Composable
+private fun WatchNextAccessRow(viewModel: LauncherViewModel) {
+    var granted by remember { mutableStateOf(viewModel.hasWatchNextAccess()) }
+    val activity = LocalContext.current as? Activity
+    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { ok ->
+        viewModel.onWatchNextAccessChanged()
+        granted = ok
+        // After "Don't ask again" Android shows no dialog; only the app's permission screen can change it.
+        if (!ok && activity != null && !ActivityCompat.shouldShowRequestPermissionRationale(activity, WatchNext.PERMISSION)) {
+            viewModel.openOwnAppDetails()
+        }
+    }
+    LifecycleResumeEffect(Unit) {
+        viewModel.onWatchNextAccessChanged()
+        granted = viewModel.hasWatchNextAccess()
+        onPauseOrDispose { }
+    }
+    ValueRow(
+        R.string.setting_watch_next_access,
+        R.string.setting_watch_next_access_sub,
+        stringResource(if (granted) R.string.switch_on else R.string.switch_off),
+    ) {
+        if (granted) viewModel.openOwnAppDetails() else request.launch(WatchNext.PERMISSION)
+    }
+}
+
 /**
  * The user's own rows on the grid home screen. Apps go into a row from their long-press menu; here a row is renamed,
  * moved up or down among the rows, or removed, which sends its apps back to the main grid.
@@ -1540,6 +1569,7 @@ private fun SetupPage(viewModel: LauncherViewModel, firstRow: FocusRequester) {
         DefaultHomeRow(viewModel, Modifier.focusRequester(firstRow))
         HomeKeyRow(viewModel)
         NotificationAccessRow(viewModel)
+        WatchNextAccessRow(viewModel)
         AutoAdbRow(viewModel)
         ScreensaverRow(viewModel)
         Note(R.string.note_setup)

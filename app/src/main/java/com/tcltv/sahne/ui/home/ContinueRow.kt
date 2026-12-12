@@ -81,7 +81,8 @@ internal fun ContinueRow(
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 items(items, key = { it.entry.packageName }) { item ->
-                    ContinueCard(item, viewModel) { onOpen(item.app) }
+                    // Items from Watch Next open at the item itself, which the app's launcher screen wouldn't.
+                    ContinueCard(item, viewModel) { if (item.entry.intentUri != null) viewModel.openContinue(item) else onOpen(item.app) }
                 }
             }
         }

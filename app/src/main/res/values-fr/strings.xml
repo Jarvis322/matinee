@@ -552,4 +552,6 @@
     <string name="setting_hide_top_bar_sub">L\'horloge, la cloche et le profil n\'apparaissent que si vous montez jusqu\'à eux</string>
     <string name="setting_hero_logo">Logo de l\'appli s\'il n\'y a rien à reprendre</string>
     <string name="setting_hero_logo_sub">Affiche le logo de l\'appli sélectionnée au-dessus de l\'étagère</string>
+    <string name="setting_watch_next_access">Reprise des autres applis</string>
+    <string name="setting_watch_next_access_sub">Affiche ce que des applis comme HBO Max enregistrent dans la liste Reprendre de la TV</string>
 </resources>

@@ -559,4 +559,6 @@
     <string name="setting_hide_top_bar_sub">The clock, bell and profile show only when you move up to them</string>
     <string name="setting_hero_logo">App logo when there\'s nothing to continue</string>
     <string name="setting_hero_logo_sub">Shows the focused app\'s logo above the shelf</string>
+    <string name="setting_watch_next_access">Other apps\' continue list</string>
+    <string name="setting_watch_next_access_sub">Shows what apps like HBO Max save to the TV\'s Continue watching list</string>
 </resources>

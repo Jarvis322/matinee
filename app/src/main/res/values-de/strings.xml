@@ -549,4 +549,6 @@
     <string name="setting_hide_top_bar_sub">Uhr, Glocke und Profil erscheinen erst, wenn du nach oben gehst</string>
     <string name="setting_hero_logo">App-Logo, wenn nichts weiterzuschauen ist</string>
     <string name="setting_hero_logo_sub">Zeigt das Logo der gewählten App über der Leiste</string>
+    <string name="setting_watch_next_access">Weiterschauen anderer Apps</string>
+    <string name="setting_watch_next_access_sub">Zeigt, was Apps wie HBO Max in der Weiterschauen-Liste des Fernsehers speichern</string>
 </resources>

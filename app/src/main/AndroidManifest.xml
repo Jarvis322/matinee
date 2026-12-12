@@ -39,6 +39,8 @@
         tools:ignore="ProtectedPermissions" />
     <!-- Keeps the Home button watchdog job scheduled across restarts (it is persisted). -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Reads the Watch Next rows other apps leave searchable, for Continue watching. Asked for only from Settings. -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
 
     <queries>
         <package android:name="android" />

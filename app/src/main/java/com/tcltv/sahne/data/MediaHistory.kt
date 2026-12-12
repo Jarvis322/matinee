@@ -26,6 +26,8 @@ data class LastPlayed(
     val positionMs: Long,
     val durationMs: Long,
     val updatedAt: Long,
+    /** The app's own link to the item, from the TV's Watch Next list; media sessions don't give one. */
+    val intentUri: String? = null,
 ) {
     val progress: Float?
         get() = if (durationMs > 0 && positionMs >= 0) (positionMs.toFloat() / durationMs).coerceIn(0f, 1f) else null

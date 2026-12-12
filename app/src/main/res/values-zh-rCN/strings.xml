@@ -546,4 +546,6 @@
     <string name="setting_hide_top_bar_sub">时钟、铃铛和个人资料仅在移到上方时显示</string>
     <string name="setting_hero_logo">无可继续内容时显示应用标志</string>
     <string name="setting_hero_logo_sub">在收藏栏上方显示所选应用的标志</string>
+    <string name="setting_watch_next_access">其他应用的继续观看</string>
+    <string name="setting_watch_next_access_sub">显示 HBO Max 等应用保存到电视“继续观看”列表中的内容</string>
 </resources>

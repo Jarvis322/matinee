@@ -65,6 +65,7 @@ import com.tcltv.sahne.data.TmdbArtwork
 import com.tcltv.sahne.data.LiveTvCatalog
 import com.tcltv.sahne.data.LiveTvInput
 import com.tcltv.sahne.data.MediaHistory
+import com.tcltv.sahne.data.WatchNext
 import com.tcltv.sahne.data.ProfilePhoto
 import com.tcltv.sahne.system.Connection
 import com.tcltv.sahne.system.HomeKeyService
@@ -97,6 +98,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
@@ -329,10 +331,38 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     val googleCast: StateFlow<ReceiverStatus> = receiverRefresh.flatMapLatest { googleCastMonitor.status }
         .stateIn(viewModelScope, SharingStarted.Eagerly, ReceiverStatus(ReceiverState.UNAVAILABLE, canDetectPlayback = false))
 
-    /** Last played item per package, empty when the user turned the feature off. */
-    val lastPlayed: StateFlow<Map<String, LastPlayed>> = combine(mediaHistory.entries, settings) { entries, s ->
-        if (s.showLastPlayed) entries else emptyMap()
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+    private val watchNext = WatchNext(application)
+
+    /**
+     * Last played item per package, from the app's media session or the TV's Watch Next list, whichever is newer;
+     * empty when the user turned the feature off.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val lastPlayed: StateFlow<Map<String, LastPlayed>> = settings.map { it.showLastPlayed }.distinctUntilChanged()
+        .flatMapLatest { shown ->
+            if (!shown) {
+                flowOf(emptyMap())
+            } else {
+                combine(mediaHistory.entries, watchNext.entries) { sessions, shared ->
+                    (sessions.keys + shared.keys).associateWith { pkg ->
+                        listOfNotNull(sessions[pkg], shared[pkg]).maxBy { it.updatedAt }
+                    }
+                }
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    fun hasWatchNextAccess(): Boolean = watchNext.hasAccess()
+
+    fun onWatchNextAccessChanged() = watchNext.onAccessChanged()
+
+    /** Opens the item itself when its app gave a link through Watch Next, else the app, behind its PIN either way. */
+    fun openContinue(item: ContinueItem) {
+        val deepLink = watchNext.intentFor(item.entry) ?: return launchApp(item.app)
+        gate.requireForApp(R.string.pin_reason_app, item.app.isLocked) {
+            startSafely(deepLink) || startSafely(appCatalog.launchIntent(item.app))
+        }
+    }
 
     fun clearMediaHistory() {
         mediaHistory.clear()
@@ -884,7 +914,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     /** How many of the things Matinee needs to work fully are missing: the Home button opening it, and notification access. */
     fun missingSetupCount(): Int {
         val homeWorks = isHomeKeyTarget() || homeKeyGuard.isRunning()
-        return listOf(homeWorks, hasNotificationAccess()).count { !it }
+        return listOf(homeWorks, hasNotificationAccess(), watchNext.hasAccess()).count { !it }
     }
 
     /** Null when the TV doesn't tell apps which screensaver is chosen. */
@@ -920,6 +950,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun onHomeResumed() {
         receiverRefresh.value++
         _notificationAccess.value = hasNotificationAccess()
+        watchNext.onAccessChanged()
         // With Automatic ADB set up, a stopped or switched-off Home button is turned back on without asking.
         viewModelScope.launch { homeKeyGuard.repairIfNeeded() }
         viewModelScope.launch { SelfUpdater.checkIfDue(getApplication()) }
