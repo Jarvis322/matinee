@@ -102,7 +102,8 @@ class WatchNext(context: Context) {
                             Row(
                                 packageName = pkg,
                                 title = title,
-                                subtitle = c.getString(2)?.takeIf { it.isNotBlank() },
+                                // Some apps repeat the title as the episode title.
+                                subtitle = c.getString(2)?.takeIf { it.isNotBlank() && it.trim() != title.trim() },
                                 cover = c.getString(3)?.takeIf { it.isNotBlank() },
                                 square = !c.isNull(4) && c.getInt(4) == WatchNextPrograms.ASPECT_RATIO_1_1,
                                 positionMs = if (c.isNull(5)) -1 else c.getLong(5),
