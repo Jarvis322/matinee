@@ -1568,6 +1568,7 @@ private fun SetupPage(viewModel: LauncherViewModel, firstRow: FocusRequester) {
     PanelList {
         DefaultHomeRow(viewModel, Modifier.focusRequester(firstRow))
         HomeKeyRow(viewModel)
+        HomeDoubleRow(viewModel)
         NotificationAccessRow(viewModel)
         WatchNextAccessRow(viewModel)
         AutoAdbRow(viewModel)

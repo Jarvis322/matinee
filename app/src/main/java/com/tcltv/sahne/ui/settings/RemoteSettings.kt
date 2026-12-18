@@ -51,6 +51,16 @@ import com.tcltv.sahne.ui.Palette
 import com.tcltv.sahne.ui.glass
 import com.tcltv.sahne.ui.interStyle
 
+/** Double-press Home for recent apps; also on the Setup page, since users asked for it without finding it here. */
+@Composable
+internal fun HomeDoubleRow(viewModel: LauncherViewModel) {
+    val bindings by viewModel.keyBindings.collectAsStateWithLifecycle()
+    val homeDouble = bindings.firstOrNull { it.keyCode == KeyEvent.KEYCODE_HOME }?.actions?.get(PressType.DOUBLE)
+    ToggleRow(R.string.setting_home_double, R.string.setting_home_double_sub, homeDouble == KeyAction.AppSwitcher) { on ->
+        viewModel.setKeyAction(KeyEvent.KEYCODE_HOME, PressType.DOUBLE, if (on) KeyAction.AppSwitcher else null)
+    }
+}
+
 /** The remote's rows under Bluetooth and remote: the Home button service the keys depend on, Automatic ADB, the keys. */
 @Composable
 internal fun RemoteRows(
@@ -62,10 +72,7 @@ internal fun RemoteRows(
     var learning by remember { mutableStateOf(false) }
     HomeKeyRow(viewModel)
     AutoAdbRow(viewModel)
-    val homeDouble = bindings.firstOrNull { it.keyCode == KeyEvent.KEYCODE_HOME }?.actions?.get(PressType.DOUBLE)
-    ToggleRow(R.string.setting_home_double, R.string.setting_home_double_sub, homeDouble == KeyAction.AppSwitcher) { on ->
-        viewModel.setKeyAction(KeyEvent.KEYCODE_HOME, PressType.DOUBLE, if (on) KeyAction.AppSwitcher else null)
-    }
+    HomeDoubleRow(viewModel)
     ValueRow(R.string.setting_key_add, R.string.setting_key_add_sub, null) { learning = true }
     // Home has its own row above; it can't be given other actions.
     bindings.filter { it.keyCode != KeyEvent.KEYCODE_HOME }.sortedBy { it.keyCode }.forEach { binding ->
