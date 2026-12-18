@@ -108,7 +108,9 @@ class SleepTimer private constructor(context: Context) {
             }
             ACTION_SLEEP -> {
                 cancel()
-                if (awake && !adb.runQuietly("input keyevent ${KeyEvent.KEYCODE_SLEEP}")) {
+                // The power key, sent only while the TV is on, takes the TV's own way into standby. The sleep key
+                // doesn't: with "screensaver on sleep" set, as TCL ships it, the TV starts the screensaver and wakes.
+                if (awake && !adb.runQuietly("input keyevent ${KeyEvent.KEYCODE_POWER}")) {
                     Log.w(TAG, "Couldn't put the TV to sleep")
                 }
             }
