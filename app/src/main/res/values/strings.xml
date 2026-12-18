@@ -585,4 +585,6 @@
     <string name="sleep_warning_title">The TV turns off in %1$s</string>
     <string name="sleep_warning_extend">Keep watching (+%1$d min)</string>
     <string name="sleep_warning_cancel">Turn off the timer</string>
+    <string name="sleep_timer_checking">Waiting for the TV to allow Matinee…</string>
+    <string name="sleep_timer_refused">The TV refused Automatic ADB. Allow Matinee on its prompt.</string>
 </resources>

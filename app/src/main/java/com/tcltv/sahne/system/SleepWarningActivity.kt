@@ -36,14 +36,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.lifecycleScope
 import com.tcltv.sahne.R
 import com.tcltv.sahne.ui.Palette
 import com.tcltv.sahne.ui.TintedIcon
 import com.tcltv.sahne.ui.interStyle
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 /**
  * The minute's notice before the sleep timer turns the TV off, shown over whatever is playing. Doing nothing lets
@@ -68,7 +65,7 @@ class SleepWarningActivity : ComponentActivity() {
                 Warning(
                     endsAt = endsAt,
                     onExtend = {
-                        lifecycleScope.launch(Dispatchers.IO) { timer.start(SleepTimer.EXTEND_MINUTES) }
+                        timer.extend()
                         finish()
                     },
                     onCancel = {

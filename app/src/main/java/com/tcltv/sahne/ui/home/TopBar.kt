@@ -335,6 +335,7 @@ private fun ProfileMenu(viewModel: LauncherViewModel, onOpenSettings: () -> Unit
     val cleaning by viewModel.cleaning.collectAsStateWithLifecycle()
     val lastClean by viewModel.lastClean.collectAsStateWithLifecycle()
     val sleep by viewModel.sleepTimerState.collectAsStateWithLifecycle()
+    val sleepCheck by viewModel.sleepTimerCheck.collectAsStateWithLifecycle()
     val sleepAvailable = remember { viewModel.canUseSleepTimer() }
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstFocus.requestFocus() } }
@@ -400,7 +401,7 @@ private fun ProfileMenu(viewModel: LauncherViewModel, onOpenSettings: () -> Unit
                 },
             )
         }
-        SleepTimerRow(sleep, sleepAvailable, settings.use24Hour, focusFor("sleep"), viewModel::stepSleepTimer)
+        SleepTimerRow(sleep, sleepCheck, sleepAvailable, settings.use24Hour, focusFor("sleep"), viewModel::stepSleepTimer)
         MenuDivider()
         MenuRow(
             icon = R.drawable.ic_settings,
@@ -414,10 +415,19 @@ private fun ProfileMenu(viewModel: LauncherViewModel, onOpenSettings: () -> Unit
 
 /** OK steps the timer through its choices; without Automatic ADB it only says what it needs. */
 @Composable
-private fun SleepTimerRow(running: SleepTimer.Running?, available: Boolean, use24Hour: Boolean, modifier: Modifier, onStep: () -> Unit) {
+private fun SleepTimerRow(
+    running: SleepTimer.Running?,
+    check: LauncherViewModel.SleepTimerCheck,
+    available: Boolean,
+    use24Hour: Boolean,
+    modifier: Modifier,
+    onStep: () -> Unit,
+) {
     val locale = Locale.getDefault()
     val subtitle = when {
         !available -> stringResource(R.string.sleep_timer_needs_adb)
+        check == LauncherViewModel.SleepTimerCheck.Checking -> stringResource(R.string.sleep_timer_checking)
+        check == LauncherViewModel.SleepTimerCheck.Refused -> stringResource(R.string.sleep_timer_refused)
         running == null -> stringResource(R.string.sleep_timer_off)
         else -> {
             val end = Instant.ofEpochMilli(running.endsAt).atZone(ZoneId.systemDefault())

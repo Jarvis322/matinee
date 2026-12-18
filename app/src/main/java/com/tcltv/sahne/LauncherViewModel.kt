@@ -363,9 +363,26 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     /** Each press steps through the choices (15 minutes, 30, …); stepping past the last turns the timer off. */
     fun stepSleepTimer() {
+        // A check that waits on the TV's adb prompt is still running; another press would stack a second one.
+        if (_sleepTimerCheck.value == SleepTimerCheck.Checking) return
         val next = SleepTimer.CHOICES.getOrNull(SleepTimer.CHOICES.indexOf(sleepTimerState.value?.minutes ?: 0) + 1)
-        viewModelScope.launch(Dispatchers.IO) { if (next == null) sleepTimer.cancel() else sleepTimer.start(next) }
+        if (next == null) {
+            sleepTimer.cancel()
+            _sleepTimerCheck.value = SleepTimerCheck.Fine
+            return
+        }
+        _sleepTimerCheck.value = SleepTimerCheck.Checking
+        viewModelScope.launch(Dispatchers.IO) {
+            _sleepTimerCheck.value = if (sleepTimer.start(next)) SleepTimerCheck.Fine else SleepTimerCheck.Refused
+        }
     }
+
+    enum class SleepTimerCheck { Fine, Checking, Refused }
+
+    private val _sleepTimerCheck = MutableStateFlow(SleepTimerCheck.Fine)
+
+    /** Whether the last choice could be set; Refused when the TV turned down Matinee's adb key. */
+    val sleepTimerCheck: StateFlow<SleepTimerCheck> = _sleepTimerCheck.asStateFlow()
 
     private val phoneRemoteServer = PhoneRemote.get(application)
 

@@ -575,4 +575,6 @@
     <string name="sleep_warning_title">TV %1$s içinde kapanacak</string>
     <string name="sleep_warning_extend">İzlemeye devam et, %1$d dk daha</string>
     <string name="sleep_warning_cancel">Zamanlayıcıyı kapat</string>
+    <string name="sleep_timer_checking">TV\'nin Matinee\'ye izin vermesi bekleniyor…</string>
+    <string name="sleep_timer_refused">TV Otomatik ADB\'yi reddetti. Penceresinde Matinee\'ye izin ver.</string>
 </resources>

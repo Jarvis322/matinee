@@ -578,4 +578,6 @@
     <string name="sleep_warning_title">La TV s’éteint dans %1$s</string>
     <string name="sleep_warning_extend">Continuer, %1$d min de plus</string>
     <string name="sleep_warning_cancel">Désactiver la minuterie</string>
+    <string name="sleep_timer_checking">En attente de l’autorisation de la TV…</string>
+    <string name="sleep_timer_refused">La TV a refusé l’ADB automatique. Autorisez Matinee dans sa fenêtre.</string>
 </resources>

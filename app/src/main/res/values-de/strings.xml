@@ -575,4 +575,6 @@
     <string name="sleep_warning_title">Der Fernseher schaltet in %1$s aus</string>
     <string name="sleep_warning_extend">Weiterschauen, %1$d Min. mehr</string>
     <string name="sleep_warning_cancel">Timer ausschalten</string>
+    <string name="sleep_timer_checking">Warte, bis der Fernseher Matinee erlaubt …</string>
+    <string name="sleep_timer_refused">Der Fernseher hat automatisches ADB abgelehnt. Erlaube Matinee in seinem Dialog.</string>
 </resources>

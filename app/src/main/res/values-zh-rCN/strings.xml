@@ -572,4 +572,6 @@
     <string name="sleep_warning_title">电视将在 %1$s 后关闭</string>
     <string name="sleep_warning_extend">继续观看，再看 %1$d 分钟</string>
     <string name="sleep_warning_cancel">关闭定时器</string>
+    <string name="sleep_timer_checking">正在等待电视允许 Matinee…</string>
+    <string name="sleep_timer_refused">电视拒绝了自动 ADB。请在提示中允许 Matinee。</string>
 </resources>

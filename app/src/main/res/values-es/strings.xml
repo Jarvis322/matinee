@@ -578,4 +578,6 @@
     <string name="sleep_warning_title">La TV se apaga en %1$s</string>
     <string name="sleep_warning_extend">Seguir viendo, %1$d min más</string>
     <string name="sleep_warning_cancel">Desactivar el temporizador</string>
+    <string name="sleep_timer_checking">Esperando a que la TV permita Matinee…</string>
+    <string name="sleep_timer_refused">La TV rechazó ADB automático. Permite Matinee en su aviso.</string>
 </resources>

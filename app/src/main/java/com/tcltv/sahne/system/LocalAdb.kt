@@ -86,6 +86,17 @@ class LocalAdb(context: Context) {
         null
     }
 
+    /**
+     * Whether the TV accepts Matinee's key right now. [isSetUp] only says the permissions were granted once; the TV
+     * can forget the key, and then asks again. A forgotten key shows the prompt here and waits for the answer.
+     */
+    fun isAllowed(): Boolean = try {
+        connect(SETUP_TIMEOUT_MS).use { it.shell("true").exitCode == 0 }
+    } catch (e: IOException) {
+        Log.w(TAG, "adb refused: ${e.message}")
+        false
+    }
+
     /** An allowed connection for many commands in a row; the caller closes it. Throws when adb is off or not allowed. */
     fun session(): Dadb = connect(COMMAND_TIMEOUT_MS)
 

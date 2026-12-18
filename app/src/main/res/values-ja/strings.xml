@@ -573,4 +573,6 @@
     <string name="sleep_warning_title">%1$s 後にテレビがオフになります</string>
     <string name="sleep_warning_extend">%1$d 分延長して視聴を続ける</string>
     <string name="sleep_warning_cancel">タイマーをオフにする</string>
+    <string name="sleep_timer_checking">テレビが Matinee を許可するのを待っています…</string>
+    <string name="sleep_timer_refused">テレビが自動 ADB を拒否しました。表示される確認で Matinee を許可してください。</string>
 </resources>

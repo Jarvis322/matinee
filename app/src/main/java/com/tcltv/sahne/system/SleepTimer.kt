@@ -12,6 +12,7 @@ import android.util.Log
 import android.view.KeyEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -31,6 +32,7 @@ class SleepTimer private constructor(context: Context) {
     private val prefs = appContext.getSharedPreferences("sleep_timer", Context.MODE_PRIVATE)
     private val alarms = appContext.getSystemService(AlarmManager::class.java)
     private val adb = LocalAdb(appContext)
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val _running = MutableStateFlow(saved())
     val running: StateFlow<Running?> = _running.asStateFlow()
 
@@ -41,13 +43,23 @@ class SleepTimer private constructor(context: Context) {
 
     fun canTurnOff(): Boolean = adb.isSetUp()
 
-    /** Starts or restarts the timer from now. Blocks on adb the first time, so it is called off the main thread. */
-    fun start(minutes: Int) {
+    /**
+     * Starts or restarts the timer from now; false, with nothing set, when the TV won't take adb from Matinee, since
+     * the timer could then never turn it off. Blocks on adb, so it is called off the main thread.
+     */
+    fun start(minutes: Int): Boolean {
+        if (!adb.isAllowed()) return false
         allowExactAlarms()
         val endsAt = System.currentTimeMillis() + minutes * 60_000L
         prefs.edit().putLong(KEY_ENDS_AT, endsAt).putInt(KEY_MINUTES, minutes).apply()
         _running.value = Running(endsAt, minutes)
         schedule(endsAt)
+        return true
+    }
+
+    /** Another [EXTEND_MINUTES] from now, for the warning window, which closes before adb answers. */
+    fun extend() {
+        scope.launch { start(EXTEND_MINUTES) }
     }
 
     fun cancel() {
