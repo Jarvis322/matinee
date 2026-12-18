@@ -141,7 +141,8 @@ import kotlinx.coroutines.launch
 
 private const val SIDE = 48
 private const val CONTINUE_GAP = 6
-private const val CONTINUE_EXTRA = 196
+// Room below the first screen for Continue watching: its header, the 196 dp items and their padding.
+private const val CONTINUE_EXTRA = 270
 
 /** The page scroll follows focus only through [HomeScreen]'s own moves, never by itself. */
 @OptIn(ExperimentalFoundationApi::class)

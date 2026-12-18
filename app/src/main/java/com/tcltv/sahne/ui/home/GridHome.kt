@@ -179,6 +179,8 @@ internal fun GridHome(
             requestFocus(it)
             menu.focusAfterRowChange = null
         }
+        // A card moved within its row is recomposed in another slot, and the app list itself doesn't change.
+        liftedPackage?.let(::requestFocus)
     }
     // A moved card is recomposed at its new place (often in another row), so focus is handed to it once the order lands.
     LaunchedEffect(apps) { liftedPackage?.let(::requestFocus) }

@@ -16,6 +16,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -28,6 +29,7 @@ import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.URISyntaxException
 import java.net.URL
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * The TV's shared "Watch Next" list, where apps such as HBO Max publish what to continue. Apps write to Android's TV
@@ -40,8 +42,29 @@ class WatchNext(context: Context) {
     private val appContext = context.applicationContext
     private val resolver = appContext.contentResolver
     private val dir = File(appContext.filesDir, "watch_next")
-    private val coverSources = mutableMapOf<String, String>()
+    private val coverSources = ConcurrentHashMap<String, String>()
     private val access = MutableStateFlow(hasAccess())
+    private val prefs = appContext.getSharedPreferences("watch_next", Context.MODE_PRIVATE)
+
+    /** Items last engaged with before this time stay hidden: "Clear last played" can't delete other apps' rows. */
+    private val clearedAt = MutableStateFlow(prefs.getLong(KEY_CLEARED_AT, 0L))
+
+    /** False on TVs whose TV provider doesn't define the permission, where nothing could ever grant it. */
+    fun isOffered(): Boolean = try {
+        appContext.packageManager.getPermissionInfo(PERMISSION, 0)
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
+    }
+
+    /** Hides everything in the list now and deletes the saved covers; items played from here on show again. */
+    fun clear() {
+        val now = System.currentTimeMillis()
+        prefs.edit().putLong(KEY_CLEARED_AT, now).apply()
+        clearedAt.value = now
+        coverSources.clear()
+        dir.listFiles()?.forEach { it.delete() }
+    }
 
     fun hasAccess(): Boolean =
         appContext.checkSelfPermission(PERMISSION) == PackageManager.PERMISSION_GRANTED
@@ -53,8 +76,8 @@ class WatchNext(context: Context) {
 
     /** Each app's newest item to continue, keyed by package; empty without the permission. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    val entries: Flow<Map<String, LastPlayed>> = access.flatMapLatest { granted ->
-        if (granted) changes().map { read() } else flowOf(emptyMap())
+    val entries: Flow<Map<String, LastPlayed>> = combine(access, clearedAt, ::Pair).flatMapLatest { (granted, cleared) ->
+        if (granted) changes().map { read(cleared) } else flowOf(emptyMap())
     }.flowOn(Dispatchers.IO)
 
     /**
@@ -87,7 +110,7 @@ class WatchNext(context: Context) {
         awaitClose { resolver.unregisterContentObserver(observer) }
     }.conflate()
 
-    private fun read(): Map<String, LastPlayed> {
+    private fun read(clearedBefore: Long): Map<String, LastPlayed> {
         val rows = try {
             // The provider refuses a selection from apps that can't read every row, so filtering happens here.
             resolver.query(WatchNextPrograms.CONTENT_URI, PROJECTION, null, null, null)?.use { c ->
@@ -124,7 +147,7 @@ class WatchNext(context: Context) {
             return emptyMap()
         }
         // One card per app, like the media session history: something half watched beats a next episode.
-        return rows.groupBy { it.packageName }.mapValues { (pkg, items) ->
+        return rows.filter { it.engagedAt > clearedBefore }.groupBy { it.packageName }.mapValues { (pkg, items) ->
             val row = items.sortedWith(
                 compareBy<Row> { it.type != WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE }.thenByDescending { it.engagedAt },
             ).first()
@@ -221,6 +244,7 @@ class WatchNext(context: Context) {
         /** A runtime permission the TV provider defines; the public SDK has no constant for it. */
         const val PERMISSION = "android.permission.READ_TV_LISTINGS"
         private const val TAG = "WatchNext"
+        private const val KEY_CLEARED_AT = "cleared_at"
         private const val NETWORK_TIMEOUT_MS = 10_000
         private const val MAX_COVER_BYTES = 8L * 1024 * 1024
         private const val MAX_COVER_WIDTH = 640

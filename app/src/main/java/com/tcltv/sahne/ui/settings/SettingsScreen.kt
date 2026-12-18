@@ -605,7 +605,7 @@ private fun HomePanel(viewModel: LauncherViewModel, firstRow: FocusRequester, on
         ToggleRow(R.string.setting_last_played, R.string.setting_last_played_sub, s.showLastPlayed) {
             viewModel.update { setShowLastPlayed(it) }
         }
-        if (s.showLastPlayed) WatchNextAccessRow(viewModel)
+        if (s.showLastPlayed && viewModel.isWatchNextOffered()) WatchNextAccessRow(viewModel)
         ToggleRow(R.string.setting_tmdb_artwork, R.string.setting_tmdb_artwork_sub, s.tmdbArtwork) {
             viewModel.update { setTmdbArtwork(it) }
         }
@@ -1569,7 +1569,7 @@ private fun SetupPage(viewModel: LauncherViewModel, firstRow: FocusRequester) {
         HomeKeyRow(viewModel)
         HomeDoubleRow(viewModel)
         NotificationAccessRow(viewModel)
-        WatchNextAccessRow(viewModel)
+        if (viewModel.isWatchNextOffered()) WatchNextAccessRow(viewModel)
         AutoAdbRow(viewModel)
         ScreensaverRow(viewModel)
         Note(R.string.note_setup)

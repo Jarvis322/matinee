@@ -41,6 +41,7 @@ import com.tcltv.sahne.data.AppCatalog
 import com.tcltv.sahne.data.UserImages
 import com.tcltv.sahne.data.HomeApps
 import com.tcltv.sahne.data.AppRow
+import com.tcltv.sahne.data.HomeLayout
 import com.tcltv.sahne.data.FolderEdits
 import com.tcltv.sahne.airplay.AirPlayReceiver
 import com.tcltv.sahne.airplay.AirPlayService
@@ -366,6 +367,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun hasWatchNextAccess(): Boolean = watchNext.hasAccess()
 
+    fun isWatchNextOffered(): Boolean = watchNext.isOffered()
+
     fun onWatchNextAccessChanged() = watchNext.onAccessChanged()
 
     /** Opens the item itself when its app gave a link through Watch Next, else the app, behind its PIN either way. */
@@ -378,6 +381,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun clearMediaHistory() {
         mediaHistory.clear()
+        viewModelScope.launch(Dispatchers.IO) { watchNext.clear() }
         viewModelScope.launch { tmdbArtwork.clear() }
     }
 
@@ -926,7 +930,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     /** How many of the things Matinee needs to work fully are missing: the Home button opening it, and notification access. */
     fun missingSetupCount(): Int {
         val homeWorks = isHomeKeyTarget() || homeKeyGuard.isRunning()
-        return listOf(homeWorks, hasNotificationAccess(), watchNext.hasAccess()).count { !it }
+        // Watch Next only counts where the TV offers it and Continue watching is on.
+        val watchNextReady = !watchNext.isOffered() || !settings.value.showLastPlayed || watchNext.hasAccess()
+        return listOf(homeWorks, hasNotificationAccess(), watchNextReady).count { !it }
     }
 
     /** Null when the TV doesn't tell apps which screensaver is chosen. */
@@ -1123,8 +1129,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun moveApp(packageName: String, delta: Int) = update {
         orderLock.withLock {
             val current = settings.first()
-            // Cards in rows of their own move within their row; the main grid moves among the rest.
-            val rowed = current.rows.flatMap { it.apps }.toSet()
+            // On the grid, cards in rows of their own move within their row and the main grid moves among the rest;
+            // the row layout has no custom rows and shows every card in one list.
+            val rowed = if (current.homeLayout == HomeLayout.GRID) current.rows.flatMap { it.apps }.toSet() else emptySet()
             val visible = AppCatalog.ordered(allApps.value, current).map { it.packageName }.filter { it !in rowed }.toMutableList()
             val from = visible.indexOf(packageName)
             // Checked before coerceIn, which throws on the empty range an empty list gives.
