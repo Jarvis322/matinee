@@ -86,6 +86,9 @@ class LocalAdb(context: Context) {
         null
     }
 
+    /** An allowed connection for many commands in a row; the caller closes it. Throws when adb is off or not allowed. */
+    fun session(): Dadb = connect(COMMAND_TIMEOUT_MS)
+
     private fun isListening(): Boolean = try {
         Socket().use { it.connect(InetSocketAddress(HOST, PORT), CONNECT_TIMEOUT_MS) }
         true

@@ -7,9 +7,12 @@ import android.net.ConnectivityManager
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import android.view.KeyEvent
 import com.tcltv.sahne.R
+import dadb.Dadb
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,6 +34,7 @@ import java.net.SocketException
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.concurrent.Executors
+import java.util.concurrent.Semaphore
 
 /**
  * A small page on the local network that turns a phone into the TV's remote: arrows, OK, Back, Home, playback and
@@ -48,8 +52,15 @@ class PhoneRemote private constructor(context: Context) {
 
     private val appContext = context.applicationContext
     private val adb = LocalAdb(appContext)
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    // A bad request must never take the launcher down with it.
+    private val scope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, e -> Log.w(TAG, "Phone remote request failed", e) },
+    )
     private val commands = Executors.newSingleThreadExecutor()
+    private val clientSlots = Semaphore(MAX_CLIENTS)
+
+    /** One adb connection kept open while the remote is on; used only on the [commands] thread. */
+    private var session: Dadb? = null
     private val main = Handler(Looper.getMainLooper())
     private val _state = MutableStateFlow<State>(State.Off)
     val state: StateFlow<State> = _state.asStateFlow()
@@ -95,7 +106,18 @@ class PhoneRemote private constructor(context: Context) {
                 } catch (e: IOException) {
                     continue
                 }
-                launch { client.use { serve(it) } }
+                // Each request may wait out the socket timeout; a few at a time is plenty for one phone.
+                if (!clientSlots.tryAcquire()) {
+                    client.close()
+                    continue
+                }
+                launch {
+                    try {
+                        client.use { serve(it) }
+                    } finally {
+                        clientSlots.release()
+                    }
+                }
             }
         }
     }
@@ -110,6 +132,7 @@ class PhoneRemote private constructor(context: Context) {
         }
         server = null
         key = ""
+        commands.execute { closeSession() }
         _state.value = State.Off
     }
 
@@ -123,6 +146,9 @@ class PhoneRemote private constructor(context: Context) {
                 handle(readRequest(BufferedInputStream(socket.getInputStream())))
             }
         } catch (e: IOException) {
+            Response(400, "text/plain", "")
+        } catch (e: RuntimeException) {
+            Log.w(TAG, "Bad phone remote request: ${e.message}")
             Response(400, "text/plain", "")
         }
         try {
@@ -145,6 +171,8 @@ class PhoneRemote private constructor(context: Context) {
     }
 
     private fun handle(request: Request): Response {
+        // Only origin-form targets ("/key?k=…"); anything else has no query to read the key from.
+        if (!request.target.startsWith("/")) return Response(400, "text/plain", "")
         val uri = Uri.parse(request.target)
         if (!keyMatches(uri.getQueryParameter("k"))) return Response(403, "text/plain", "")
         return when {
@@ -153,7 +181,7 @@ class PhoneRemote private constructor(context: Context) {
             !adb.isSetUp() -> Response(503, "text/plain", "adb")
             uri.path == "/key" -> {
                 val code = KEYS[request.body.trim()] ?: return Response(400, "text/plain", "")
-                run("input keyevent $code")
+                run("input keyevent $code", dropAfterMs = STALE_KEY_MS)
                 Response(204, "text/plain", "")
             }
             uri.path == "/text" -> {
@@ -178,8 +206,39 @@ class PhoneRemote private constructor(context: Context) {
         }
     }
 
-    private fun run(command: String) {
-        commands.execute { adb.runQuietly(command) }
+    /**
+     * Runs [command] on the open adb connection, connecting again once if it dropped. A key still waiting after
+     * [dropAfterMs] is skipped, so a burst of presses doesn't keep moving the TV after the phone stopped.
+     */
+    private fun run(command: String, dropAfterMs: Long = Long.MAX_VALUE) {
+        val queuedAt = SystemClock.uptimeMillis()
+        commands.execute {
+            if (SystemClock.uptimeMillis() - queuedAt > dropAfterMs) return@execute
+            repeat(2) {
+                val dadb = session ?: try {
+                    adb.session().also { session = it }
+                } catch (e: IOException) {
+                    Log.w(TAG, "Couldn't reach adb: ${e.message}")
+                    return@execute
+                }
+                try {
+                    dadb.shell(command)
+                    return@execute
+                } catch (e: IOException) {
+                    closeSession()
+                }
+            }
+        }
+    }
+
+    private fun closeSession() {
+        try {
+            session?.close()
+        } catch (e: Exception) {
+            // AutoCloseable may throw anything; the connection is dropped either way.
+            Log.w(TAG, "Couldn't close adb: ${e.message}")
+        }
+        session = null
     }
 
     private fun keyMatches(given: String?): Boolean {
@@ -264,6 +323,8 @@ class PhoneRemote private constructor(context: Context) {
         private const val MAX_HEAD = 8 * 1024
         private const val MAX_BODY = 4 * 1024
         private const val MAX_TEXT = 1_000
+        private const val MAX_CLIENTS = 8
+        private const val STALE_KEY_MS = 700L
         private val V4_MAPPED_PREFIX = byteArrayOf(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1)
         private val KEYS = mapOf(
             "up" to KeyEvent.KEYCODE_DPAD_UP,
