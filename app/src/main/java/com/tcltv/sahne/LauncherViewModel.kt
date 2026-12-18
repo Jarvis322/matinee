@@ -504,7 +504,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private val _weather = MutableStateFlow<WeatherUiState>(WeatherUiState.Loading)
     val weather: StateFlow<WeatherUiState> = _weather.asStateFlow()
 
-    private val _memory = MutableStateFlow(memoryStatus.snapshot())
+    // Read off the main thread as soon as the home screen resumes; until then the menu shows nothing used.
+    private val _memory = MutableStateFlow(MemorySnapshot(0, 0))
     val memory: StateFlow<MemorySnapshot> = _memory.asStateFlow()
 
     private val _lastClean = MutableStateFlow<CleanResult?>(null)
@@ -635,7 +636,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             // The system takes a moment to drop a stopped app's processes.
             delay(CLOSE_SETTLE_MILLIS)
             refreshBackgroundApps()
-            updateMemory(memoryStatus.snapshot())
+            updateMemory(freshMemory())
         }
     }
 
@@ -1002,21 +1003,27 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         // With Automatic ADB set up, a stopped or switched-off Home button is turned back on without asking.
         viewModelScope.launch { homeKeyGuard.repairIfNeeded() }
         viewModelScope.launch { SelfUpdater.checkIfDue(getApplication()) }
-        updateMemory(memoryStatus.snapshot())
         memoryPollJob?.cancel()
         memoryPollJob = viewModelScope.launch {
+            updateMemory(freshMemory())
+            val s = settings.value
+            if (s.autoCleanMemory && _memory.value.usedPercent >= s.memoryThresholdPercent) cleanMemory()
             while (isActive) {
                 delay(MEMORY_POLL_MILLIS)
-                updateMemory(memoryStatus.snapshot())
+                updateMemory(freshMemory())
             }
         }
         viewModelScope.launch {
             _avatar.value = profilePhoto.load()
             profilePhoto.consumePendingName()?.let { settingsStore.setProfileName(it) }
         }
-        val s = settings.value
-        if (s.autoCleanMemory && _memory.value.usedPercent >= s.memoryThresholdPercent) cleanMemory()
     }
+
+    /**
+     * The memory reading is a call into the system, which can stall on a busy TV; on the main thread while the home
+     * screen comes back, that stall showed up in Android vitals as the Home key not answering.
+     */
+    private suspend fun freshMemory(): MemorySnapshot = withContext(Dispatchers.IO) { memoryStatus.snapshot() }
 
     fun onHomePaused() {
         memoryPollJob?.cancel()
@@ -1031,7 +1038,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 val candidates = allApps.value.map { it.packageName }
                 val forceStop = if (localAdb.isSetUp()) backgroundApps::stopRunning else null
                 _lastClean.value = memoryStatus.clean(candidates, settings.value.memoryCleanExclusions, forceStop)
-                _memory.value = memoryStatus.snapshot()
+                _memory.value = freshMemory()
             } finally {
                 _cleaning.value = false
             }
