@@ -117,9 +117,6 @@
     <string name="setting_widget_airplay_sub_limited">显示 AirPlay 是否可用</string>
     <string name="setting_widget_memory">RAM 指示</string>
     <string name="setting_reduce_motion">减少动态效果</string>
-    <string name="setting_phone_bridge">手机通知</string>
-    <string name="setting_phone_bridge_sub">仅限 Android 手机。iPhone 不支持此功能。</string>
-    <string name="coming_soon">即将推出</string>
 
     <!-- Inputs -->
     <string name="setting_auto_detect">识别已连接的设备</string>
@@ -553,4 +550,18 @@
     <string name="continue_open_hint">%1$s · 按 OK 打开</string>
     <string name="continue_almost_done">快看完了 · %1$d 分钟</string>
     <string name="continue_counter">%1$d / %2$d</string>
+    <string name="phone_remote">手机遥控器</string>
+    <string name="phone_remote_sub">把手机当作遥控器，在电视上输入文字和打开链接</string>
+    <string name="phone_remote_scan">用手机相机扫描二维码。手机和电视需在同一网络。遥控器会一直开启，直到你在这里关闭。</string>
+    <string name="phone_remote_qr">手机遥控器二维码</string>
+    <string name="phone_remote_needs_adb">按键、文字和链接需要上方的自动 ADB。</string>
+    <string name="phone_remote_turn_off">关闭</string>
+    <string name="phone_remote_no_network">电视未连接到本地网络。</string>
+    <string name="phone_remote_page_title">Matinee 遥控器</string>
+    <string name="phone_remote_page_text">在电视上输入</string>
+    <string name="phone_remote_page_send">发送</string>
+    <string name="phone_remote_page_link">在电视上打开链接</string>
+    <string name="phone_remote_page_open">打开</string>
+    <string name="phone_remote_page_adb">请先在 Matinee 设置中开启自动 ADB。</string>
+    <string name="phone_remote_page_lost">找不到电视。请重新扫描二维码。</string>
 </resources>

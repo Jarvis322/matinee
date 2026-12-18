@@ -118,9 +118,6 @@
     <string name="setting_widget_airplay_sub_limited">AirPlay が利用可能かどうかを表示</string>
     <string name="setting_widget_memory">RAM メーター</string>
     <string name="setting_reduce_motion">視差効果を減らす</string>
-    <string name="setting_phone_bridge">スマートフォンの通知</string>
-    <string name="setting_phone_bridge_sub">Android スマートフォンのみ。iPhone では利用できません。</string>
-    <string name="coming_soon">近日公開</string>
 
     <!-- Inputs -->
     <string name="setting_auto_detect">接続デバイスを認識</string>
@@ -554,4 +551,18 @@
     <string name="continue_open_hint">%1$s · OKで開く</string>
     <string name="continue_almost_done">もうすぐ終わり · %1$d分</string>
     <string name="continue_counter">%1$d / %2$d</string>
+    <string name="phone_remote">スマホリモコン</string>
+    <string name="phone_remote_sub">スマホをリモコンにして、テレビで文字入力やリンクを開く</string>
+    <string name="phone_remote_scan">スマホのカメラでコードを読み取ってください。スマホとテレビは同じネットワークにある必要があります。ここでオフにするまでリモコンは有効です。</string>
+    <string name="phone_remote_qr">スマホリモコンの QR コード</string>
+    <string name="phone_remote_needs_adb">キー、文字、リンクにはすぐ上の自動 ADB が必要です。</string>
+    <string name="phone_remote_turn_off">オフにする</string>
+    <string name="phone_remote_no_network">テレビがローカルネットワークに接続されていません。</string>
+    <string name="phone_remote_page_title">Matinee リモコン</string>
+    <string name="phone_remote_page_text">テレビに入力</string>
+    <string name="phone_remote_page_send">送信</string>
+    <string name="phone_remote_page_link">テレビでリンクを開く</string>
+    <string name="phone_remote_page_open">開く</string>
+    <string name="phone_remote_page_adb">先に Matinee の設定で自動 ADB をオンにしてください。</string>
+    <string name="phone_remote_page_lost">テレビが見つかりません。コードを読み取り直してください。</string>
 </resources>

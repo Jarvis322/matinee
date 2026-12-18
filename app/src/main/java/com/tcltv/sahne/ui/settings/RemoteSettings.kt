@@ -5,6 +5,18 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.view.KeyEvent
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import com.google.zxing.BarcodeFormat
+import com.google.zxing.EncodeHintType
+import com.google.zxing.qrcode.QRCodeWriter
+import com.tcltv.sahne.system.PhoneRemote
 import androidx.annotation.StringRes
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Column
@@ -51,6 +63,62 @@ import com.tcltv.sahne.ui.Palette
 import com.tcltv.sahne.ui.glass
 import com.tcltv.sahne.ui.interStyle
 
+/** Turns the phone remote on and shows the QR code a phone opens it with; it stays on until switched off here. */
+@Composable
+internal fun PhoneRemoteRow(viewModel: LauncherViewModel) {
+    val state by viewModel.phoneRemote.collectAsStateWithLifecycle()
+    var showing by remember { mutableStateOf(false) }
+    ValueRow(
+        R.string.phone_remote,
+        R.string.phone_remote_sub,
+        stringResource(if (state is PhoneRemote.State.On) R.string.switch_on else R.string.switch_off),
+    ) {
+        if (state !is PhoneRemote.State.On) viewModel.setPhoneRemote(true)
+        showing = true
+    }
+    if (showing) {
+        SettingsDialog(stringResource(R.string.phone_remote), onDismiss = { showing = false }) {
+            when (val current = state) {
+                is PhoneRemote.State.On -> {
+                    val qr = remember(current.url) { qrCode(current.url) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            qr,
+                            contentDescription = stringResource(R.string.phone_remote_qr),
+                            filterQuality = FilterQuality.None,
+                            modifier = Modifier.size(150.dp).clip(RoundedCornerShape(12.dp)),
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        Column(Modifier.weight(1f)) {
+                            BasicText(stringResource(R.string.phone_remote_scan), style = interStyle(12.sp, 500, Palette.TextSecondary).copy(lineHeight = 17.sp))
+                            if (!viewModel.canPhoneRemotePressKeys()) {
+                                Spacer(Modifier.height(8.dp))
+                                BasicText(stringResource(R.string.phone_remote_needs_adb), style = interStyle(11.sp, 600, Color(0xFFF7C04A)).copy(lineHeight = 15.sp))
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    DialogButton(stringResource(R.string.phone_remote_turn_off), Modifier) {
+                        viewModel.setPhoneRemote(false)
+                        showing = false
+                    }
+                }
+                PhoneRemote.State.NoNetwork -> BasicText(stringResource(R.string.phone_remote_no_network), style = interStyle(12.sp, 500, Palette.TextSecondary))
+                PhoneRemote.State.Off -> Unit
+            }
+        }
+    }
+}
+
+/** Black modules on white, one pixel each; drawn without smoothing so the code stays sharp when scaled up. */
+private fun qrCode(text: String): ImageBitmap {
+    val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.MARGIN to 2))
+    val pixels = IntArray(matrix.width * matrix.height) { i ->
+        if (matrix.get(i % matrix.width, i / matrix.width)) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+    }
+    return android.graphics.Bitmap.createBitmap(pixels, matrix.width, matrix.height, android.graphics.Bitmap.Config.ARGB_8888).asImageBitmap()
+}
+
 /** Double-press Home for recent apps; also on the Setup page, since users asked for it without finding it here. */
 @Composable
 internal fun HomeDoubleRow(viewModel: LauncherViewModel) {
@@ -72,6 +140,7 @@ internal fun RemoteRows(
     var learning by remember { mutableStateOf(false) }
     HomeKeyRow(viewModel)
     AutoAdbRow(viewModel)
+    PhoneRemoteRow(viewModel)
     HomeDoubleRow(viewModel)
     ValueRow(R.string.setting_key_add, R.string.setting_key_add_sub, null) { learning = true }
     // Home has its own row above; it can't be given other actions.

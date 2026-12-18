@@ -119,9 +119,6 @@
     <string name="setting_widget_airplay_sub_limited">Shows whether AirPlay is available</string>
     <string name="setting_widget_memory">RAM meter</string>
     <string name="setting_reduce_motion">Reduce motion</string>
-    <string name="setting_phone_bridge">Phone notifications</string>
-    <string name="setting_phone_bridge_sub">Android phones only. iPhone doesn\'t allow this.</string>
-    <string name="coming_soon">Coming soon</string>
 
     <!-- Inputs -->
     <string name="setting_auto_detect">Recognize connected devices</string>
@@ -566,4 +563,18 @@
     <string name="continue_open_hint">%1$s · press OK to open</string>
     <string name="continue_almost_done">Almost done! · %1$d min</string>
     <string name="continue_counter">%1$d / %2$d</string>
+    <string name="phone_remote">Phone remote</string>
+    <string name="phone_remote_sub">Use your phone as the remote, type and open links on the TV</string>
+    <string name="phone_remote_scan">Scan the code with your phone\'s camera. The phone and the TV must be on the same network. The remote stays on until you turn it off here.</string>
+    <string name="phone_remote_qr">QR code for the phone remote</string>
+    <string name="phone_remote_needs_adb">Keys, text and links need Automatic ADB, set up just above.</string>
+    <string name="phone_remote_turn_off">Turn off</string>
+    <string name="phone_remote_no_network">The TV isn\'t connected to a local network.</string>
+    <string name="phone_remote_page_title">Matinee remote</string>
+    <string name="phone_remote_page_text">Type on the TV</string>
+    <string name="phone_remote_page_send">Send</string>
+    <string name="phone_remote_page_link">Open a link on the TV</string>
+    <string name="phone_remote_page_open">Open</string>
+    <string name="phone_remote_page_adb">Turn on Automatic ADB in Matinee\'s settings first.</string>
+    <string name="phone_remote_page_lost">Lost the TV. Scan the code again.</string>
 </resources>

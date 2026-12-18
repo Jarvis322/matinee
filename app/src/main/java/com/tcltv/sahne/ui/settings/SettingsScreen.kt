@@ -644,7 +644,6 @@ private fun HomePanel(viewModel: LauncherViewModel, firstRow: FocusRequester, on
             stringResource(if (avatar != null) R.string.photo_present else R.string.photo_missing),
         )
         ToggleRow(R.string.setting_reduce_motion, null, s.reduceMotion) { viewModel.update { setReduceMotion(it) } }
-        InfoRow(R.string.setting_phone_bridge, R.string.setting_phone_bridge_sub, stringResource(R.string.coming_soon))
     }
 }
 

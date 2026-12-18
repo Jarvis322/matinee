@@ -117,9 +117,6 @@
     <string name="setting_widget_airplay_sub_limited">Indique si AirPlay est disponible</string>
     <string name="setting_widget_memory">Jauge de RAM</string>
     <string name="setting_reduce_motion">Réduire les animations</string>
-    <string name="setting_phone_bridge">Notifications du téléphone</string>
-    <string name="setting_phone_bridge_sub">Téléphones Android uniquement. L\'iPhone ne le permet pas.</string>
-    <string name="coming_soon">Bientôt disponible</string>
 
     <!-- Inputs -->
     <string name="setting_auto_detect">Reconnaître les appareils connectés</string>
@@ -559,4 +556,18 @@
     <string name="continue_open_hint">%1$s · OK pour ouvrir</string>
     <string name="continue_almost_done">Presque fini ! · %1$d min</string>
     <string name="continue_counter">%1$d / %2$d</string>
+    <string name="phone_remote">Télécommande sur téléphone</string>
+    <string name="phone_remote_sub">Utilisez votre téléphone comme télécommande, tapez du texte et ouvrez des liens sur la TV</string>
+    <string name="phone_remote_scan">Scannez le code avec l\'appareil photo du téléphone. Le téléphone et la TV doivent être sur le même réseau. La télécommande reste active jusqu\'à ce que vous la désactiviez ici.</string>
+    <string name="phone_remote_qr">QR code de la télécommande sur téléphone</string>
+    <string name="phone_remote_needs_adb">Les touches, le texte et les liens nécessitent l\'ADB automatique, juste au-dessus.</string>
+    <string name="phone_remote_turn_off">Désactiver</string>
+    <string name="phone_remote_no_network">La TV n\'est connectée à aucun réseau local.</string>
+    <string name="phone_remote_page_title">Télécommande Matinee</string>
+    <string name="phone_remote_page_text">Écrire sur la TV</string>
+    <string name="phone_remote_page_send">Envoyer</string>
+    <string name="phone_remote_page_link">Ouvrir un lien sur la TV</string>
+    <string name="phone_remote_page_open">Ouvrir</string>
+    <string name="phone_remote_page_adb">Activez d\'abord l\'ADB automatique dans les paramètres de Matinee.</string>
+    <string name="phone_remote_page_lost">TV introuvable. Scannez à nouveau le code.</string>
 </resources>

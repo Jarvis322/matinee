@@ -117,9 +117,6 @@
     <string name="setting_widget_airplay_sub_limited">Indica si AirPlay está disponible</string>
     <string name="setting_widget_memory">Medidor de RAM</string>
     <string name="setting_reduce_motion">Reducir movimiento</string>
-    <string name="setting_phone_bridge">Notificaciones del teléfono</string>
-    <string name="setting_phone_bridge_sub">Solo teléfonos Android. iPhone no lo permite.</string>
-    <string name="coming_soon">Próximamente</string>
 
     <!-- Inputs -->
     <string name="setting_auto_detect">Reconocer dispositivos conectados</string>
@@ -559,4 +556,18 @@
     <string name="continue_open_hint">%1$s · OK para abrir</string>
     <string name="continue_almost_done">¡Casi listo! · %1$d min</string>
     <string name="continue_counter">%1$d / %2$d</string>
+    <string name="phone_remote">Control desde el móvil</string>
+    <string name="phone_remote_sub">Usa tu móvil como control, escribe y abre enlaces en la TV</string>
+    <string name="phone_remote_scan">Escanea el código con la cámara del móvil. El móvil y la TV deben estar en la misma red. El control sigue activo hasta que lo apagues aquí.</string>
+    <string name="phone_remote_qr">Código QR del control desde el móvil</string>
+    <string name="phone_remote_needs_adb">Las teclas, el texto y los enlaces necesitan ADB automático, justo arriba.</string>
+    <string name="phone_remote_turn_off">Apagar</string>
+    <string name="phone_remote_no_network">La TV no está conectada a una red local.</string>
+    <string name="phone_remote_page_title">Control de Matinee</string>
+    <string name="phone_remote_page_text">Escribir en la TV</string>
+    <string name="phone_remote_page_send">Enviar</string>
+    <string name="phone_remote_page_link">Abrir un enlace en la TV</string>
+    <string name="phone_remote_page_open">Abrir</string>
+    <string name="phone_remote_page_adb">Primero activa ADB automático en los ajustes de Matinee.</string>
+    <string name="phone_remote_page_lost">No se encuentra la TV. Vuelve a escanear el código.</string>
 </resources>

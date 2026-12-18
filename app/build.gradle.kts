@@ -108,6 +108,8 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     // Talks to the TV's own adb daemon over localhost for the one-time permission setup (Settings → Remote).
     implementation("dev.mobile:dadb:2.0.0")
+    // Draws the phone remote's QR code.
+    implementation("com.google.zxing:core:3.5.3")
 
     testImplementation("junit:junit:4.13.2")
 }

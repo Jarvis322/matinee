@@ -117,9 +117,6 @@
     <string name="setting_widget_airplay_sub_limited">AirPlay\'in kullanılabilir olup olmadığını gösterir</string>
     <string name="setting_widget_memory">RAM göstergesi</string>
     <string name="setting_reduce_motion">Hareketi azalt</string>
-    <string name="setting_phone_bridge">Telefon bildirimleri</string>
-    <string name="setting_phone_bridge_sub">Yalnızca Android telefonlar. iPhone buna izin vermiyor.</string>
-    <string name="coming_soon">Yakında</string>
 
     <!-- Inputs -->
     <string name="setting_auto_detect">Bağlı cihazı otomatik tanı</string>
@@ -556,4 +553,18 @@
     <string name="continue_open_hint">%1$s · OK ile aç</string>
     <string name="continue_almost_done">Az kaldı! · %1$d dk</string>
     <string name="continue_counter">%1$d / %2$d</string>
+    <string name="phone_remote">Telefon kumandası</string>
+    <string name="phone_remote_sub">Telefonunu kumanda yap, TV\'de yazı yaz ve bağlantı aç</string>
+    <string name="phone_remote_scan">Kodu telefonunun kamerasıyla okut. Telefon ve TV aynı ağda olmalı. Kumanda buradan kapatana kadar açık kalır.</string>
+    <string name="phone_remote_qr">Telefon kumandası için QR kodu</string>
+    <string name="phone_remote_needs_adb">Tuşlar, yazı ve bağlantılar için hemen yukarıdaki Otomatik ADB gerekli.</string>
+    <string name="phone_remote_turn_off">Kapat</string>
+    <string name="phone_remote_no_network">TV yerel bir ağa bağlı değil.</string>
+    <string name="phone_remote_page_title">Matinee kumanda</string>
+    <string name="phone_remote_page_text">TV\'de yaz</string>
+    <string name="phone_remote_page_send">Gönder</string>
+    <string name="phone_remote_page_link">TV\'de bağlantı aç</string>
+    <string name="phone_remote_page_open">Aç</string>
+    <string name="phone_remote_page_adb">Önce Matinee ayarlarından Otomatik ADB\'yi aç.</string>
+    <string name="phone_remote_page_lost">TV\'ye ulaşılamıyor. Kodu yeniden okut.</string>
 </resources>

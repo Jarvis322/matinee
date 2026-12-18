@@ -66,6 +66,7 @@ import com.tcltv.sahne.data.LiveTvCatalog
 import com.tcltv.sahne.data.LiveTvInput
 import com.tcltv.sahne.data.MediaHistory
 import com.tcltv.sahne.data.WatchNext
+import com.tcltv.sahne.system.PhoneRemote
 import com.tcltv.sahne.data.ProfilePhoto
 import com.tcltv.sahne.system.Connection
 import com.tcltv.sahne.system.HomeKeyService
@@ -351,6 +352,17 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    private val phoneRemoteServer = PhoneRemote.get(application)
+
+    /** Off until switched on in Settings, and off again when the launcher's process ends. */
+    val phoneRemote: StateFlow<PhoneRemote.State> = phoneRemoteServer.state
+
+    fun setPhoneRemote(on: Boolean) {
+        viewModelScope.launch(Dispatchers.IO) { phoneRemoteServer.setEnabled(on) }
+    }
+
+    fun canPhoneRemotePressKeys(): Boolean = phoneRemoteServer.canPressKeys()
 
     fun hasWatchNextAccess(): Boolean = watchNext.hasAccess()
 
