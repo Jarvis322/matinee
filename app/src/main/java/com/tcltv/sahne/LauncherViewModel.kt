@@ -24,6 +24,8 @@ import com.tcltv.sahne.data.PressType
 import com.tcltv.sahne.system.BackgroundApps
 import com.tcltv.sahne.system.HomeKeyGuard
 import com.tcltv.sahne.system.InputSwitcher
+import com.tcltv.sahne.system.PhoneNotificationService
+import com.tcltv.sahne.system.PhoneNotifications
 import com.tcltv.sahne.system.HomeKeyWatchdog
 import com.tcltv.sahne.system.LocalAdb
 import com.tcltv.sahne.system.Screensaver
@@ -140,6 +142,12 @@ sealed interface Notice {
     ) : Notice
 
     data class MemoryHigh(override val id: String, override val time: Long, val percent: Int, val threshold: Int) : Notice
+
+    /** A message sent to this TV's ntfy topic. */
+    data class PhoneMessage(val message: PhoneNotifications.Message) : Notice {
+        override val id: String get() = "ntfy:${message.id}"
+        override val time: Long get() = message.time
+    }
 
     /** A newer Matinee on GitHub; only the GitHub build ever has one. */
     data class AppUpdate(val update: SelfUpdate) : Notice {
@@ -395,6 +403,22 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     fun canPhoneRemotePressKeys(): Boolean = phoneRemoteServer.canPressKeys()
 
+    private val phoneNotifications = PhoneNotifications.get(application)
+    val phoneNotificationTopic: StateFlow<String> = phoneNotifications.topic
+
+    /** The address phones post to, ntfy's server and this TV's topic. */
+    fun phoneNotificationAddress(): String = phoneNotifications.address
+
+    fun replacePhoneNotificationTopic() = phoneNotifications.replaceTopic()
+
+    /** Whether messages can show as a card over other apps; without it they show as a short toast. */
+    fun canShowPhoneNotificationCards(): Boolean = android.provider.Settings.canDrawOverlays(getApplication()) || localAdb.isSetUp()
+
+    suspend fun sendTestPhoneNotification(): Boolean {
+        val app = getApplication<Application>()
+        return phoneNotifications.sendTest(app.getString(R.string.app_name), app.getString(R.string.phone_notifications_test_text))
+    }
+
     fun hasWatchNextAccess(): Boolean = watchNext.hasAccess()
 
     fun isWatchNextOffered(): Boolean = watchNext.isOffered()
@@ -527,7 +551,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     val notices: StateFlow<List<Notice>> = combine(
         PlayStoreUpdates.updates,
         SelfUpdater.update,
-        localNotices,
+        combine(localNotices, phoneNotifications.messages) { local, phone -> local + phone.map { Notice.PhoneMessage(it) } },
         dismissedNotices,
         settings,
     ) { play, self, local, dismissed, s ->
@@ -543,6 +567,11 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { runWeatherLoop() }
         viewModelScope.launch { watchForNewDevices() }
         viewModelScope.launch { runAirPlayReceiver() }
+        viewModelScope.launch {
+            settings.map { it.phoneNotifications }.distinctUntilChanged().collect { enabled ->
+                PhoneNotificationService.setRunning(getApplication(), enabled)
+            }
+        }
         if (localAdb.isSetUp()) HomeKeyWatchdog.schedule(application)
     }
 
@@ -813,6 +842,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             }
             is Notice.NewDevice -> inputs.value.firstOrNull { it.id == notice.inputId }?.let(::openInput)
             is Notice.MemoryHigh -> cleanMemory()
+            is Notice.PhoneMessage -> Unit
             is Notice.AppUpdate -> {
                 // Kept in the list, so its progress and any failure stay visible.
                 viewModelScope.launch {

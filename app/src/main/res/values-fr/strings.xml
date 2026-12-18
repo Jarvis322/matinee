@@ -580,4 +580,18 @@
     <string name="sleep_warning_cancel">Désactiver la minuterie</string>
     <string name="sleep_timer_checking">En attente de l’autorisation de la TV…</string>
     <string name="sleep_timer_refused">La TV a refusé l’ADB automatique. Autorisez Matinee dans sa fenêtre.</string>
+    <string name="phone_notifications">Notifications du téléphone</string>
+    <string name="phone_notifications_sub">Les messages du téléphone ou de la domotique s’affichent par-dessus ce que vous regardez</string>
+    <string name="phone_notifications_running">À l’écoute des messages envoyés à ce téléviseur</string>
+    <string name="phone_notifications_scan">Scannez avec votre téléphone et envoyez un message depuis la page qui s’ouvre. Pour envoyer automatiquement, publiez à cette adresse depuis l’app ntfy, Raccourcis sur iPhone, Home Assistant ou Tasker.</string>
+    <string name="phone_notifications_privacy">Les messages passent par ntfy.sh. L’adresse est aléatoire ; quiconque la connaît peut écrire à ce téléviseur, créez-en une nouvelle si elle circule.</string>
+    <string name="phone_notifications_toast_only">Sans ADB automatique, les messages s’affichent sous forme de courte ligne en bas de l’écran.</string>
+    <string name="phone_notifications_qr">Code QR de l’adresse de notification de ce téléviseur</string>
+    <string name="phone_notifications_test">Envoyer un test</string>
+    <string name="phone_notifications_test_text">Les notifications du téléphone fonctionnent.</string>
+    <string name="phone_notifications_test_sent">Envoyé. Il devrait s’afficher dans un instant.</string>
+    <string name="phone_notifications_test_failed">Impossible de joindre ntfy.sh. Vérifiez la connexion internet du téléviseur.</string>
+    <string name="phone_notifications_new_address">Nouvelle adresse</string>
+    <string name="phone_notifications_turn_off">Désactiver</string>
+    <string name="notice_phone">Message</string>
 </resources>

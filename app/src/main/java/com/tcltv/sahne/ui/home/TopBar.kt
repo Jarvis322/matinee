@@ -661,6 +661,7 @@ private fun NoticeRow(notice: Notice, modifier: Modifier, onClick: () -> Unit) {
         is Notice.PlayUpdate -> R.drawable.ic_refresh to PLAY_TILE
         is Notice.NewDevice -> notice.logo.icon to Color(0xFF5B2A8C)
         is Notice.MemoryHigh -> R.drawable.ic_cpu to Color(0xFF8A2A20)
+        is Notice.PhoneMessage -> R.drawable.ic_bell to Color(0xFF8A5A00)
         is Notice.AppUpdate -> R.drawable.ic_brand_github to Color(0xFF24292F)
     }
     val (title, subtitle) = when (notice) {
@@ -669,6 +670,7 @@ private fun NoticeRow(notice: Notice, modifier: Modifier, onClick: () -> Unit) {
             stringResource(R.string.notice_new_device_sub, notice.portLabel)
         is Notice.MemoryHigh -> stringResource(R.string.notice_memory_high, notice.percent) to
             stringResource(R.string.notice_memory_high_sub, notice.threshold)
+        is Notice.PhoneMessage -> (notice.message.title ?: stringResource(R.string.notice_phone)) to notice.message.text
         is Notice.AppUpdate -> stringResource(R.string.notice_self_update, notice.update.version) to when (notice.update.stage) {
             SelfUpdate.Stage.AVAILABLE -> stringResource(R.string.notice_self_update_sub)
             SelfUpdate.Stage.DOWNLOADING -> stringResource(R.string.notice_self_update_downloading, notice.update.percent)
@@ -681,6 +683,7 @@ private fun NoticeRow(notice: Notice, modifier: Modifier, onClick: () -> Unit) {
         is Notice.PlayUpdate -> stringResource(R.string.notice_action_play)
         is Notice.NewDevice -> stringResource(R.string.notice_action_device)
         is Notice.MemoryHigh -> stringResource(R.string.notice_action_memory)
+        is Notice.PhoneMessage -> stringResource(R.string.close)
         is Notice.AppUpdate -> stringResource(
             when (notice.update.stage) {
                 SelfUpdate.Stage.FAILED -> R.string.notice_action_retry

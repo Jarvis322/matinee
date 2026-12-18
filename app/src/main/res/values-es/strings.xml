@@ -580,4 +580,18 @@
     <string name="sleep_warning_cancel">Desactivar el temporizador</string>
     <string name="sleep_timer_checking">Esperando a que la TV permita Matinee…</string>
     <string name="sleep_timer_refused">La TV rechazó ADB automático. Permite Matinee en su aviso.</string>
+    <string name="phone_notifications">Notificaciones del móvil</string>
+    <string name="phone_notifications_sub">Los mensajes del móvil o de la domótica aparecen sobre lo que ves</string>
+    <string name="phone_notifications_running">Esperando mensajes enviados a este televisor</string>
+    <string name="phone_notifications_scan">Escanéalo con el móvil y envía un mensaje desde la página que se abre. Para enviar automáticamente, publica en esta dirección desde la app ntfy, Atajos de iPhone, Home Assistant o Tasker.</string>
+    <string name="phone_notifications_privacy">Los mensajes pasan por ntfy.sh. La dirección es aleatoria; quien la conozca puede escribir a este televisor, así que crea una nueva si se comparte.</string>
+    <string name="phone_notifications_toast_only">Sin ADB automático, los mensajes aparecen como una línea breve en la parte inferior de la pantalla.</string>
+    <string name="phone_notifications_qr">Código QR de la dirección de notificaciones de este televisor</string>
+    <string name="phone_notifications_test">Enviar prueba</string>
+    <string name="phone_notifications_test_text">Las notificaciones del móvil funcionan.</string>
+    <string name="phone_notifications_test_sent">Enviado. Debería aparecer en un momento.</string>
+    <string name="phone_notifications_test_failed">No se pudo contactar con ntfy.sh. Revisa la conexión a internet del televisor.</string>
+    <string name="phone_notifications_new_address">Nueva dirección</string>
+    <string name="phone_notifications_turn_off">Apagar</string>
+    <string name="notice_phone">Mensaje</string>
 </resources>

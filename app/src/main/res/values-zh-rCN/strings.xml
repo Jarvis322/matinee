@@ -574,4 +574,18 @@
     <string name="sleep_warning_cancel">关闭定时器</string>
     <string name="sleep_timer_checking">正在等待电视允许 Matinee…</string>
     <string name="sleep_timer_refused">电视拒绝了自动 ADB。请在提示中允许 Matinee。</string>
+    <string name="phone_notifications">手机通知</string>
+    <string name="phone_notifications_sub">来自手机或智能家居的消息会显示在正在观看的画面上</string>
+    <string name="phone_notifications_running">正在接收发送到这台电视的消息</string>
+    <string name="phone_notifications_scan">用手机扫码，在打开的页面中发送消息。如需自动发送，可从 ntfy 应用、iPhone 快捷指令、Home Assistant 或 Tasker 发送到此地址。</string>
+    <string name="phone_notifications_privacy">消息经由 ntfy.sh 传递。地址是随机的，知道地址的人都能向这台电视发送消息；如果地址外泄，请换一个新地址。</string>
+    <string name="phone_notifications_toast_only">未启用自动 ADB 时，消息会以一行短提示显示在屏幕底部。</string>
+    <string name="phone_notifications_qr">这台电视通知地址的二维码</string>
+    <string name="phone_notifications_test">发送测试</string>
+    <string name="phone_notifications_test_text">手机通知工作正常。</string>
+    <string name="phone_notifications_test_sent">已发送，稍后应会显示。</string>
+    <string name="phone_notifications_test_failed">无法连接 ntfy.sh。请检查电视的网络连接。</string>
+    <string name="phone_notifications_new_address">新地址</string>
+    <string name="phone_notifications_turn_off">关闭</string>
+    <string name="notice_phone">消息</string>
 </resources>

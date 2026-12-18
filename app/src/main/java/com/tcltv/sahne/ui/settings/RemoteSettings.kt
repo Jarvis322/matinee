@@ -17,6 +17,8 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
 import com.tcltv.sahne.system.PhoneRemote
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.annotation.StringRes
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Column
@@ -110,6 +112,78 @@ internal fun PhoneRemoteRow(viewModel: LauncherViewModel) {
     }
 }
 
+/**
+ * Phone notifications through ntfy: the QR code opens this TV's topic on the phone, where messages can be sent by
+ * hand, and the address is what the ntfy app, Shortcuts or a home automation posts to.
+ */
+@Composable
+internal fun PhoneNotificationsRow(viewModel: LauncherViewModel) {
+    val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val topic by viewModel.phoneNotificationTopic.collectAsStateWithLifecycle()
+    var showing by remember { mutableStateOf(false) }
+    ValueRow(
+        R.string.phone_notifications,
+        R.string.phone_notifications_sub,
+        stringResource(if (settings.phoneNotifications) R.string.switch_on else R.string.switch_off),
+    ) {
+        if (!settings.phoneNotifications) viewModel.update { setPhoneNotifications(true) }
+        showing = true
+    }
+    if (!showing) return
+    val scope = rememberCoroutineScope()
+    // Null until a test is sent, then whether ntfy took it.
+    var testSent by remember { mutableStateOf<Boolean?>(null) }
+    SettingsDialog(stringResource(R.string.phone_notifications), onDismiss = { showing = false }) {
+        val address = remember(topic) { viewModel.phoneNotificationAddress() }
+        val qr = remember(address) { qrCode(address) }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Image(
+                qr,
+                contentDescription = stringResource(R.string.phone_notifications_qr),
+                filterQuality = FilterQuality.None,
+                modifier = Modifier.size(150.dp).clip(RoundedCornerShape(12.dp)),
+            )
+            Spacer(Modifier.width(16.dp))
+            Column(Modifier.weight(1f)) {
+                BasicText(stringResource(R.string.phone_notifications_scan), style = interStyle(12.sp, 500, Palette.TextSecondary).copy(lineHeight = 17.sp))
+                Spacer(Modifier.height(8.dp))
+                BasicText(address.removePrefix("https://"), style = interStyle(11.5.sp, 600, Palette.TextPrimary))
+                Spacer(Modifier.height(8.dp))
+                BasicText(stringResource(R.string.phone_notifications_privacy), style = interStyle(10.5.sp, 400, Palette.TextMuted).copy(lineHeight = 15.sp))
+                if (!viewModel.canShowPhoneNotificationCards()) {
+                    Spacer(Modifier.height(8.dp))
+                    BasicText(stringResource(R.string.phone_notifications_toast_only), style = interStyle(11.sp, 600, Color(0xFFF7C04A)).copy(lineHeight = 15.sp))
+                }
+                testSent?.let { sent ->
+                    Spacer(Modifier.height(8.dp))
+                    BasicText(
+                        stringResource(if (sent) R.string.phone_notifications_test_sent else R.string.phone_notifications_test_failed),
+                        style = interStyle(11.sp, 600, if (sent) Palette.TextPrimary else Color(0xFFF7C04A)).copy(lineHeight = 15.sp),
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(14.dp))
+        val first = remember { FocusRequester() }
+        LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
+        Row {
+            DialogButton(stringResource(R.string.phone_notifications_test), Modifier.focusRequester(first)) {
+                scope.launch { testSent = viewModel.sendTestPhoneNotification() }
+            }
+            Spacer(Modifier.width(10.dp))
+            DialogButton(stringResource(R.string.phone_notifications_new_address), Modifier) {
+                testSent = null
+                viewModel.replacePhoneNotificationTopic()
+            }
+            Spacer(Modifier.width(10.dp))
+            DialogButton(stringResource(R.string.phone_notifications_turn_off), Modifier) {
+                viewModel.update { setPhoneNotifications(false) }
+                showing = false
+            }
+        }
+    }
+}
+
 /** Black modules on white, one pixel each; drawn without smoothing so the code stays sharp when scaled up. */
 private fun qrCode(text: String): ImageBitmap {
     val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, 0, 0, mapOf(EncodeHintType.MARGIN to 2))
@@ -141,6 +215,7 @@ internal fun RemoteRows(
     HomeKeyRow(viewModel)
     AutoAdbRow(viewModel)
     PhoneRemoteRow(viewModel)
+    PhoneNotificationsRow(viewModel)
     HomeDoubleRow(viewModel)
     ValueRow(R.string.setting_key_add, R.string.setting_key_add_sub, null) { learning = true }
     // Home has its own row above; it can't be given other actions.

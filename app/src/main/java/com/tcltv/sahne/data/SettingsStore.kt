@@ -44,6 +44,8 @@ data class LauncherSettings(
     /** Per-pixel liquid glass (Android 13+); off by default, since it nearly doubled frame times on a TCL's PowerVR GPU. */
     val liquidGlass: Boolean = false,
     val airplayReceiver: Boolean = false,
+    /** Messages sent to this TV's ntfy topic show over whatever is playing. */
+    val phoneNotifications: Boolean = false,
     val cardTheme: CardTheme = CardTheme.LIGHT,
     val snowfall: Snowfall = Snowfall.AUTO,
     /** The clock, bell and profile bar shows only while it has focus. */
@@ -117,6 +119,7 @@ class SettingsStore(private val context: Context) {
         val glassEffects = booleanPreferencesKey("glass_effects")
         val liquidGlass = booleanPreferencesKey("liquid_glass")
         val airplayReceiver = booleanPreferencesKey("airplay_receiver")
+        val phoneNotifications = booleanPreferencesKey("phone_notifications")
         val cardTheme = stringPreferencesKey("card_theme")
         val snowfall = stringPreferencesKey("snowfall")
         val hideTopBar = booleanPreferencesKey("hide_top_bar")
@@ -200,6 +203,7 @@ class SettingsStore(private val context: Context) {
             glassEffects = this[Keys.glassEffects] ?: defaults.glassEffects,
             liquidGlass = this[Keys.liquidGlass] ?: defaults.liquidGlass,
             airplayReceiver = this[Keys.airplayReceiver] ?: defaults.airplayReceiver,
+            phoneNotifications = this[Keys.phoneNotifications] ?: defaults.phoneNotifications,
             cardTheme = CardTheme.entries.firstOrNull { it.name == this[Keys.cardTheme] } ?: defaults.cardTheme,
             snowfall = Snowfall.entries.firstOrNull { it.name == this[Keys.snowfall] } ?: defaults.snowfall,
             hideTopBar = this[Keys.hideTopBar] ?: defaults.hideTopBar,
@@ -274,6 +278,7 @@ class SettingsStore(private val context: Context) {
     suspend fun setGlassEffects(value: Boolean) = edit { it[Keys.glassEffects] = value }
     suspend fun setLiquidGlass(value: Boolean) = edit { it[Keys.liquidGlass] = value }
     suspend fun setAirplayReceiver(value: Boolean) = edit { it[Keys.airplayReceiver] = value }
+    suspend fun setPhoneNotifications(value: Boolean) = edit { it[Keys.phoneNotifications] = value }
     suspend fun setCardTheme(value: CardTheme) = edit { it[Keys.cardTheme] = value.name }
     suspend fun setSnowfall(value: Snowfall) = edit { it[Keys.snowfall] = value.name }
     suspend fun setHideTopBar(value: Boolean) = edit { it[Keys.hideTopBar] = value }
