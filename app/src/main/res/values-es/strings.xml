@@ -570,4 +570,12 @@
     <string name="phone_remote_page_open">Abrir</string>
     <string name="phone_remote_page_adb">Primero activa ADB automático en los ajustes de Matinee.</string>
     <string name="phone_remote_page_lost">No se encuentra la TV. Vuelve a escanear el código.</string>
+    <string name="sleep_timer">Temporizador de apagado</string>
+    <string name="sleep_timer_off">Apagado</string>
+    <string name="sleep_timer_until">Se apaga a las %1$s</string>
+    <string name="sleep_timer_minutes">%1$d min</string>
+    <string name="sleep_timer_needs_adb">Necesita ADB automático</string>
+    <string name="sleep_warning_title">La TV se apaga en %1$s</string>
+    <string name="sleep_warning_extend">Seguir viendo, %1$d min más</string>
+    <string name="sleep_warning_cancel">Desactivar el temporizador</string>
 </resources>

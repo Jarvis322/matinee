@@ -577,4 +577,12 @@
     <string name="phone_remote_page_open">Open</string>
     <string name="phone_remote_page_adb">Turn on Automatic ADB in Matinee\'s settings first.</string>
     <string name="phone_remote_page_lost">Lost the TV. Scan the code again.</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_timer_off">Off</string>
+    <string name="sleep_timer_until">Turns off at %1$s</string>
+    <string name="sleep_timer_minutes">%1$d min</string>
+    <string name="sleep_timer_needs_adb">Needs Automatic ADB</string>
+    <string name="sleep_warning_title">The TV turns off in %1$s</string>
+    <string name="sleep_warning_extend">Keep watching (+%1$d min)</string>
+    <string name="sleep_warning_cancel">Turn off the timer</string>
 </resources>

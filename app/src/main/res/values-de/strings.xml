@@ -567,4 +567,12 @@
     <string name="phone_remote_page_open">Öffnen</string>
     <string name="phone_remote_page_adb">Schalte zuerst automatisches ADB in den Matinee-Einstellungen ein.</string>
     <string name="phone_remote_page_lost">Fernseher nicht erreichbar. Scanne den Code erneut.</string>
+    <string name="sleep_timer">Sleep-Timer</string>
+    <string name="sleep_timer_off">Aus</string>
+    <string name="sleep_timer_until">Schaltet um %1$s aus</string>
+    <string name="sleep_timer_minutes">%1$d Min.</string>
+    <string name="sleep_timer_needs_adb">Braucht automatisches ADB</string>
+    <string name="sleep_warning_title">Der Fernseher schaltet in %1$s aus</string>
+    <string name="sleep_warning_extend">Weiterschauen, %1$d Min. mehr</string>
+    <string name="sleep_warning_cancel">Timer ausschalten</string>
 </resources>

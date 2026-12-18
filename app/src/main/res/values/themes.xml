@@ -8,5 +8,12 @@
         <item name="android:colorBackground">@color/background</item>
     </style>
 
+    <!-- A window over the app being watched, which stays visible around it. -->
+    <style name="Theme.Matinee.Overlay" parent="Theme.Matinee">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+
     <color name="background">#FF0B0B0E</color>
 </resources>

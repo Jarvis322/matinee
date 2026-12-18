@@ -41,6 +41,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Reads the Watch Next rows other apps leave searchable, for Continue watching. Asked for only from Settings. -->
     <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
+    <!-- The sleep timer turns the TV off at the minute chosen, not some minutes later. -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <queries>
         <package android:name="android" />
@@ -181,6 +183,21 @@
         <receiver
             android:name=".system.CloseAppsReceiver"
             android:exported="false" />
+
+        <receiver
+            android:name=".system.SleepTimerReceiver"
+            android:exported="false" />
+
+        <!-- The sleep timer's last-minute notice. Exported because adb starts it over the app being watched; it closes
+             at once unless a timer is about to end. -->
+        <activity
+            android:name=".system.SleepWarningActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleInstance"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Matinee.Overlay" />
 
         <service
             android:name=".system.HomeKeyWatchdog"

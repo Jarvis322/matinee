@@ -567,4 +567,12 @@
     <string name="phone_remote_page_open">Aç</string>
     <string name="phone_remote_page_adb">Önce Matinee ayarlarından Otomatik ADB\'yi aç.</string>
     <string name="phone_remote_page_lost">TV\'ye ulaşılamıyor. Kodu yeniden okut.</string>
+    <string name="sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="sleep_timer_off">Kapalı</string>
+    <string name="sleep_timer_until">%1$s’de kapanacak</string>
+    <string name="sleep_timer_minutes">%1$d dk</string>
+    <string name="sleep_timer_needs_adb">Otomatik ADB gerekli</string>
+    <string name="sleep_warning_title">TV %1$s içinde kapanacak</string>
+    <string name="sleep_warning_extend">İzlemeye devam et, %1$d dk daha</string>
+    <string name="sleep_warning_cancel">Zamanlayıcıyı kapat</string>
 </resources>

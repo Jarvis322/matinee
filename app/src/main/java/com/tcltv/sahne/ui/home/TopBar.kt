@@ -83,6 +83,9 @@ import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
+import java.time.ZoneId
+import java.time.Instant
+import com.tcltv.sahne.system.SleepTimer
 
 @Composable
 internal fun TopBar(
@@ -331,12 +334,15 @@ private fun ProfileMenu(viewModel: LauncherViewModel, onOpenSettings: () -> Unit
     val memory by viewModel.memory.collectAsStateWithLifecycle()
     val cleaning by viewModel.cleaning.collectAsStateWithLifecycle()
     val lastClean by viewModel.lastClean.collectAsStateWithLifecycle()
+    val sleep by viewModel.sleepTimerState.collectAsStateWithLifecycle()
+    val sleepAvailable = remember { viewModel.canUseSleepTimer() }
     val firstFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { firstFocus.requestFocus() } }
 
     // Receiver rows only report status, so focus starts on the first row that does something.
     val rows = buildList {
         if (settings.showMemory) add("memory")
+        if (sleepAvailable) add("sleep")
         add("settings")
     }
     fun focusFor(key: String) = if (key == rows.first()) Modifier.focusRequester(firstFocus) else Modifier
@@ -394,6 +400,7 @@ private fun ProfileMenu(viewModel: LauncherViewModel, onOpenSettings: () -> Unit
                 },
             )
         }
+        SleepTimerRow(sleep, sleepAvailable, settings.use24Hour, focusFor("sleep"), viewModel::stepSleepTimer)
         MenuDivider()
         MenuRow(
             icon = R.drawable.ic_settings,
@@ -403,6 +410,42 @@ private fun ProfileMenu(viewModel: LauncherViewModel, onOpenSettings: () -> Unit
             trailing = { TintedIcon(R.drawable.ic_chevron_right, 12.dp, Palette.TextSecondary) },
         )
     }
+}
+
+/** OK steps the timer through its choices; without Automatic ADB it only says what it needs. */
+@Composable
+private fun SleepTimerRow(running: SleepTimer.Running?, available: Boolean, use24Hour: Boolean, modifier: Modifier, onStep: () -> Unit) {
+    val locale = Locale.getDefault()
+    val subtitle = when {
+        !available -> stringResource(R.string.sleep_timer_needs_adb)
+        running == null -> stringResource(R.string.sleep_timer_off)
+        else -> {
+            val end = Instant.ofEpochMilli(running.endsAt).atZone(ZoneId.systemDefault())
+            stringResource(R.string.sleep_timer_until, end.format(DateTimeFormatter.ofPattern(if (use24Hour) "HH:mm" else "h:mm a", locale)))
+        }
+    }
+    MenuRow(
+        icon = R.drawable.ic_moon,
+        title = stringResource(R.string.sleep_timer),
+        subtitle = subtitle,
+        modifier = modifier,
+        onClick = if (available) onStep else null,
+        trailing = {
+            if (available) {
+                val active = running != null
+                Box(
+                    Modifier
+                        .background(if (active) Palette.Amber else Color.White.copy(alpha = 0.1f), RoundedCornerShape(11.dp))
+                        .padding(horizontal = 10.dp, vertical = 3.dp),
+                ) {
+                    BasicText(
+                        if (running != null) stringResource(R.string.sleep_timer_minutes, running.minutes) else stringResource(R.string.sleep_timer_off),
+                        style = interStyle(10.5.sp, 600, if (active) Palette.OnAmber else Palette.TextPrimary),
+                    )
+                }
+            }
+        },
+    )
 }
 
 private data class ReceiverLabels(val notSupported: String, val off: String, val ready: String, val playing: String)

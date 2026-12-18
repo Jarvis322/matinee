@@ -565,4 +565,12 @@
     <string name="phone_remote_page_open">開く</string>
     <string name="phone_remote_page_adb">先に Matinee の設定で自動 ADB をオンにしてください。</string>
     <string name="phone_remote_page_lost">テレビが見つかりません。コードを読み取り直してください。</string>
+    <string name="sleep_timer">スリープタイマー</string>
+    <string name="sleep_timer_off">オフ</string>
+    <string name="sleep_timer_until">%1$s にオフ</string>
+    <string name="sleep_timer_minutes">%1$d 分</string>
+    <string name="sleep_timer_needs_adb">自動 ADB が必要です</string>
+    <string name="sleep_warning_title">%1$s 後にテレビがオフになります</string>
+    <string name="sleep_warning_extend">%1$d 分延長して視聴を続ける</string>
+    <string name="sleep_warning_cancel">タイマーをオフにする</string>
 </resources>

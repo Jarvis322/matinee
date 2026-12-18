@@ -570,4 +570,12 @@
     <string name="phone_remote_page_open">Ouvrir</string>
     <string name="phone_remote_page_adb">Activez d\'abord l\'ADB automatique dans les paramètres de Matinee.</string>
     <string name="phone_remote_page_lost">TV introuvable. Scannez à nouveau le code.</string>
+    <string name="sleep_timer">Minuterie de veille</string>
+    <string name="sleep_timer_off">Désactivée</string>
+    <string name="sleep_timer_until">S’éteint à %1$s</string>
+    <string name="sleep_timer_minutes">%1$d min</string>
+    <string name="sleep_timer_needs_adb">Nécessite l’ADB automatique</string>
+    <string name="sleep_warning_title">La TV s’éteint dans %1$s</string>
+    <string name="sleep_warning_extend">Continuer, %1$d min de plus</string>
+    <string name="sleep_warning_cancel">Désactiver la minuterie</string>
 </resources>

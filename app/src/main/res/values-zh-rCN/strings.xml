@@ -564,4 +564,12 @@
     <string name="phone_remote_page_open">打开</string>
     <string name="phone_remote_page_adb">请先在 Matinee 设置中开启自动 ADB。</string>
     <string name="phone_remote_page_lost">找不到电视。请重新扫描二维码。</string>
+    <string name="sleep_timer">睡眠定时</string>
+    <string name="sleep_timer_off">关闭</string>
+    <string name="sleep_timer_until">%1$s 关闭</string>
+    <string name="sleep_timer_minutes">%1$d 分钟</string>
+    <string name="sleep_timer_needs_adb">需要自动 ADB</string>
+    <string name="sleep_warning_title">电视将在 %1$s 后关闭</string>
+    <string name="sleep_warning_extend">继续观看，再看 %1$d 分钟</string>
+    <string name="sleep_warning_cancel">关闭定时器</string>
 </resources>

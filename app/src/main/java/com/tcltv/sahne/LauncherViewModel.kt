@@ -68,6 +68,7 @@ import com.tcltv.sahne.data.LiveTvInput
 import com.tcltv.sahne.data.MediaHistory
 import com.tcltv.sahne.data.WatchNext
 import com.tcltv.sahne.system.PhoneRemote
+import com.tcltv.sahne.system.SleepTimer
 import com.tcltv.sahne.data.ProfilePhoto
 import com.tcltv.sahne.system.Connection
 import com.tcltv.sahne.system.HomeKeyService
@@ -353,6 +354,18 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    private val sleepTimer = SleepTimer.get(application)
+
+    val sleepTimerState: StateFlow<SleepTimer.Running?> = sleepTimer.running
+
+    fun canUseSleepTimer(): Boolean = sleepTimer.canTurnOff()
+
+    /** Each press steps through the choices (15 minutes, 30, …); stepping past the last turns the timer off. */
+    fun stepSleepTimer() {
+        val next = SleepTimer.CHOICES.getOrNull(SleepTimer.CHOICES.indexOf(sleepTimerState.value?.minutes ?: 0) + 1)
+        viewModelScope.launch(Dispatchers.IO) { if (next == null) sleepTimer.cancel() else sleepTimer.start(next) }
+    }
 
     private val phoneRemoteServer = PhoneRemote.get(application)
 
