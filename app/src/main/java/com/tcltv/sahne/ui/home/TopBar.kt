@@ -14,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -108,7 +109,7 @@ internal fun TopBar(
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(32.dp)
+                .height(BAR_HEIGHT)
                 .then(if (entry != null) Modifier.focusRequester(entry).focusGroup() else Modifier),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -116,34 +117,40 @@ internal fun TopBar(
                 ClockWeatherPill(viewModel, onOpenSettings)
             }
             Spacer(Modifier.weight(1f))
-            if (settings.showNotifications) {
-                // Each popup lives in its button's box so it opens right under that circle.
-                Box {
-                    BellButton(viewModel, open = notificationsOpen) {
-                        notificationsOpen = true
-                        viewModel.markNoticesSeen()
-                    }
-                    if (notificationsOpen) {
-                        MenuPopup(onDismiss = { notificationsOpen = false }) {
-                            NotificationPanel(viewModel, onClose = { notificationsOpen = false })
+            // One glass island for the controls, each lit on its own when focused, instead of three loose shapes.
+            Row(
+                Modifier.height(BAR_HEIGHT).glass(CircleShape, GlassStyle.Pill).padding(ISLAND_PADDING),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (settings.showNotifications) {
+                    // Each popup lives in its button's box so it opens right under that circle.
+                    Box {
+                        BellButton(viewModel, open = notificationsOpen) {
+                            notificationsOpen = true
+                            viewModel.markNoticesSeen()
+                        }
+                        if (notificationsOpen) {
+                            MenuPopup(onDismiss = { notificationsOpen = false }) {
+                                NotificationPanel(viewModel, onClose = { notificationsOpen = false })
+                            }
                         }
                     }
+                    Spacer(Modifier.width(2.dp))
                 }
-                Spacer(Modifier.width(8.dp))
-            }
-            WifiButton(viewModel)
-            Spacer(Modifier.width(8.dp))
-            Box {
-                ProfileButton(viewModel, open = profileOpen) { profileOpen = true }
-                if (profileOpen) {
-                    MenuPopup(onDismiss = { profileOpen = false }) {
-                        ProfileMenu(
-                            viewModel = viewModel,
-                            onOpenSettings = {
-                                profileOpen = false
-                                onOpenSettings()
-                            },
-                        )
+                WifiButton(viewModel)
+                Spacer(Modifier.width(2.dp))
+                Box {
+                    ProfileButton(viewModel, open = profileOpen) { profileOpen = true }
+                    if (profileOpen) {
+                        MenuPopup(onDismiss = { profileOpen = false }) {
+                            ProfileMenu(
+                                viewModel = viewModel,
+                                onOpenSettings = {
+                                    profileOpen = false
+                                    onOpenSettings()
+                                },
+                            )
+                        }
                     }
                 }
             }
@@ -151,9 +158,16 @@ internal fun TopBar(
     }
 }
 
+private val BAR_HEIGHT = 40.dp
+
+/** From a control's top edge to its popup: just below the island. */
+private val POPUP_GAP = 42.dp
+private val ISLAND_PADDING = 4.dp
+private val CONTROL_SIZE = BAR_HEIGHT - ISLAND_PADDING * 2
+
 @Composable
 private fun MenuPopup(onDismiss: () -> Unit, content: @Composable () -> Unit) {
-    val offsetY = with(LocalDensity.current) { 42.dp.roundToPx() }
+    val offsetY = with(LocalDensity.current) { POPUP_GAP.roundToPx() }
     Popup(
         alignment = Alignment.TopEnd,
         offset = IntOffset(0, offsetY),
@@ -181,37 +195,41 @@ private fun ClockWeatherPill(viewModel: LauncherViewModel, onOpenSettings: () ->
 
     Row(
         Modifier
-            .height(32.dp)
+            .height(BAR_HEIGHT)
             .glass(CircleShape, if (focused) GlassStyle.Lit else GlassStyle.Pill)
             .onFocusChanged { focused = it.isFocused }
             .semantics { contentDescription = openSettings }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onOpenSettings)
-            .padding(horizontal = 14.dp),
+            .padding(start = 16.dp, end = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (settings.showClock) {
-            BasicText(now.format(DateTimeFormatter.ofPattern(timePattern, locale)), style = interStyle(19.sp, 600, letterSpacing = (-0.3).sp))
-            Spacer(Modifier.width(9.dp))
-            BasicText(now.format(datePattern), style = interStyle(11.5.sp, 500, Palette.TextSecondary))
+            BasicText(now.format(DateTimeFormatter.ofPattern(timePattern, locale)), style = interStyle(22.sp, 600, letterSpacing = (-0.5).sp))
+            Spacer(Modifier.width(12.dp))
         }
-        if (settings.showClock && settings.showWeather) {
-            Spacer(Modifier.width(10.dp))
-            Box(Modifier.width(1.dp).height(15.dp).background(Color.White.copy(alpha = 0.16f)))
-            Spacer(Modifier.width(10.dp))
-        }
-        if (settings.showWeather) {
-            when (val state = weather) {
-                is WeatherUiState.Ready -> {
-                    val w = state.weather
-                    TintedIcon(if (w.isDay) w.condition.dayIcon else w.condition.nightIcon, 14.dp, Palette.TextPrimary)
-                    Spacer(Modifier.width(6.dp))
-                    val unit = if (w.unit == TemperatureUnit.CELSIUS) "°" else "°F"
-                    BasicText("${w.temperature}$unit", style = interStyle(11.5.sp, 600))
-                }
-                WeatherUiState.Loading -> BasicText("…", style = interStyle(11.5.sp, 600, Palette.TextSecondary))
-                WeatherUiState.Unavailable -> BasicText(stringResource(R.string.weather_unavailable), style = interStyle(11.5.sp, 500, Palette.TextSecondary))
+        // Date over weather, so the time leads and the rest reads as its caption.
+        Column(verticalArrangement = Arrangement.Center) {
+            if (settings.showClock) {
+                BasicText(now.format(datePattern), maxLines = 1, style = interStyle(11.5.sp, 600, Palette.TextPrimary.copy(alpha = 0.92f)))
             }
-            BasicText(" · ${settings.weatherLocation.name.substringBefore(',')}", style = interStyle(11.5.sp, 500, Palette.TextSecondary))
+            if (settings.showWeather) {
+                val detail = if (settings.showClock) Palette.TextSecondary else Palette.TextPrimary
+                val size = if (settings.showClock) 11.sp else 12.5.sp
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    when (val state = weather) {
+                        is WeatherUiState.Ready -> {
+                            val w = state.weather
+                            TintedIcon(if (w.isDay) w.condition.dayIcon else w.condition.nightIcon, 12.dp, detail)
+                            Spacer(Modifier.width(5.dp))
+                            val unit = if (w.unit == TemperatureUnit.CELSIUS) "°" else "°F"
+                            BasicText("${w.temperature}$unit", style = interStyle(size, 600, detail))
+                        }
+                        WeatherUiState.Loading -> BasicText("…", style = interStyle(size, 600, Palette.TextSecondary))
+                        WeatherUiState.Unavailable -> BasicText(stringResource(R.string.weather_unavailable), style = interStyle(size, 500, Palette.TextSecondary))
+                    }
+                    BasicText(" · ${settings.weatherLocation.name.substringBefore(',')}", maxLines = 1, style = interStyle(size, 500, Palette.TextSecondary))
+                }
+            }
         }
     }
 }
@@ -296,8 +314,8 @@ private fun ProfileButton(viewModel: LauncherViewModel, open: Boolean, onClick: 
     val description = stringResource(R.string.a11y_profile_menu)
     Row(
         Modifier
-            .height(32.dp)
-            .then(if (highlighted || settings.showGreeting) Modifier.glass(CircleShape, if (highlighted) GlassStyle.Lit else GlassStyle.Pill) else Modifier)
+            .height(CONTROL_SIZE)
+            .then(if (highlighted) Modifier.glass(CircleShape, GlassStyle.Bright) else Modifier)
             .onFocusChanged { focused = it.isFocused }
             .semantics { contentDescription = description }
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
@@ -305,10 +323,15 @@ private fun ProfileButton(viewModel: LauncherViewModel, open: Boolean, onClick: 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (settings.showGreeting) {
-            BasicText(greeting, maxLines = 1, overflow = TextOverflow.Ellipsis, style = interStyle(12.sp, 500))
+            BasicText(
+                greeting,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = interStyle(12.sp, if (highlighted) 600 else 500, if (highlighted) Palette.Background else Palette.TextPrimary),
+            )
             Spacer(Modifier.width(9.dp))
         }
-        ProfileAvatar(viewModel, 26.dp)
+        ProfileAvatar(viewModel, CONTROL_SIZE - 6.dp)
     }
 }
 
@@ -551,8 +574,8 @@ private fun BellButton(viewModel: LauncherViewModel, open: Boolean, onClick: () 
     Box {
         Box(
             Modifier
-                .size(32.dp)
-                .glass(CircleShape, if (highlighted) GlassStyle.Bright else GlassStyle.Pill)
+                .size(CONTROL_SIZE)
+                .then(if (highlighted) Modifier.glass(CircleShape, GlassStyle.Bright) else Modifier)
                 .onFocusChanged { focused = it.isFocused }
                 .semantics { contentDescription = description }
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
@@ -564,7 +587,7 @@ private fun BellButton(viewModel: LauncherViewModel, open: Boolean, onClick: () 
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = 4.dp, y = (-4).dp)
+                    .offset(x = 2.dp, y = (-2).dp)
                     .heightIn(min = 15.dp)
                     .widthIn(min = 15.dp)
                     .background(Palette.Amber, CircleShape)
@@ -778,8 +801,8 @@ private fun WifiButton(viewModel: LauncherViewModel) {
     Box {
         Box(
             Modifier
-                .size(32.dp)
-                .glass(CircleShape, if (focused) GlassStyle.Bright else GlassStyle.Pill)
+                .size(CONTROL_SIZE)
+                .then(if (focused) Modifier.glass(CircleShape, GlassStyle.Bright) else Modifier)
                 .onFocusChanged {
                     focused = it.isFocused
                     viewModel.onNetworkFocusChanged(it.isFocused)
@@ -801,7 +824,7 @@ private fun WifiButton(viewModel: LauncherViewModel) {
             )
         }
         if (focused) {
-            val offsetY = with(LocalDensity.current) { 42.dp.roundToPx() }
+            val offsetY = with(LocalDensity.current) { POPUP_GAP.roundToPx() }
             // Not focusable: the details follow focus and must never steal it from the remote.
             Popup(alignment = Alignment.TopEnd, offset = IntOffset(0, offsetY), properties = PopupProperties(focusable = false)) {
                 NetworkDetails(connection, speed)
