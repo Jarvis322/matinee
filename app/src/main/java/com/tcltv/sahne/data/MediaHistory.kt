@@ -57,13 +57,14 @@ class MediaHistory private constructor(context: Context) {
                 val previous = _entries.value[packageName]
                 val sameItem = previous?.title == title && previous.subtitle == subtitle
                 // Players report position often; only a real change is worth a disk write and an artwork reload.
-                if (sameItem && kotlin.math.abs(positionMs - previous.positionMs) < MIN_POSITION_CHANGE_MS &&
-                    (artwork == null || previous.artworkPath != null)
-                ) {
+                if (sameItem && kotlin.math.abs(positionMs - previous.positionMs) < MIN_POSITION_CHANGE_MS && artwork == null) {
                     return@withLock
                 }
+                // An app can send a new item's title before its picture, then the picture under the same title; the
+                // cover kept the first one it got and so showed an earlier video. Artwork arrives only with fresh
+                // metadata, so whenever there is some, it replaces the cover.
                 val artworkFile = when {
-                    artwork != null && (!sameItem || previous?.artworkPath == null) -> saveArtwork(packageName, artwork)
+                    artwork != null -> saveArtwork(packageName, artwork)
                     sameItem -> previous?.artworkPath?.let(::File)
                     else -> {
                         // A new item without artwork must not keep showing the previous item's cover.

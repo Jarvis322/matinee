@@ -75,7 +75,7 @@ class MediaHistoryRecorder(context: Context, private val listener: ComponentName
                 val callback = object : MediaController.Callback() {
                     override fun onMetadataChanged(metadata: MediaMetadata?) {
                         w.metadata = metadata
-                        capture(controller.packageName, w)
+                        capture(controller.packageName, w, newMetadata = true)
                     }
 
                     override fun onPlaybackStateChanged(state: PlaybackState?) {
@@ -96,11 +96,12 @@ class MediaHistoryRecorder(context: Context, private val listener: ComponentName
                 w = Watched(callback, controller.metadata, controller.playbackState?.takeIf { it.state in RECORDABLE_STATES })
                 controller.registerCallback(callback, handler)
                 watched[controller] = w
-                capture(controller.packageName, w)
+                capture(controller.packageName, w, newMetadata = true)
             }
     }
 
-    private fun capture(packageName: String, w: Watched) {
+    /** [newMetadata]: the session just sent its metadata, so its artwork may be newer than the saved cover. */
+    private fun capture(packageName: String, w: Watched, newMetadata: Boolean = false) {
         if (!recordingEnabled) return
         val state = w.state ?: return
         val metadata = w.metadata ?: return
@@ -113,7 +114,7 @@ class MediaHistoryRecorder(context: Context, private val listener: ComponentName
             ?: metadata.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
         val duration = metadata.getLong(MediaMetadata.METADATA_KEY_DURATION)
         val position = currentPosition(state).let { if (duration > 0) it.coerceAtMost(duration) else it }
-        history.record(packageName, title, subtitle, artwork, position, duration)
+        history.record(packageName, title, subtitle, artwork.takeIf { newMetadata }, position, duration)
     }
 
     /** The reported position is from the last state update; while playing, add the time that has passed since. */
