@@ -155,6 +155,7 @@ private sealed interface SubPage {
     data object CitySearch : SubPage
     data object ProfileName : SubPage
     data class InputEditor(val inputId: String) : SubPage
+    data class TunerEditor(val inputId: String) : SubPage
     data class KeyEditor(val keyCode: Int) : SubPage
     data object CleanExclusions : SubPage
     data object BackgroundApps : SubPage
@@ -261,6 +262,7 @@ fun SettingsScreen(viewModel: LauncherViewModel, onClose: () -> Unit, onEditApps
                     SubPage.Setup -> stringResource(R.string.setting_setup)
                     SubPage.Rows -> stringResource(R.string.setting_rows)
                     is SubPage.InputEditor -> stringResource(R.string.edit_input)
+                    is SubPage.TunerEditor -> stringResource(R.string.live_tv)
                     is SubPage.KeyEditor -> keyName(page.keyCode)
                 },
                 subtitle = stringResource(section.subtitle),
@@ -270,6 +272,7 @@ fun SettingsScreen(viewModel: LauncherViewModel, onClose: () -> Unit, onEditApps
                 null -> SectionContent(section, viewModel, panelRequester, onEditApps) { subPage = it }
                 SubPage.CitySearch -> CitySearchPage(viewModel, panelRequester) { closePage() }
                 is SubPage.InputEditor -> InputEditorPage(viewModel, page.inputId, panelRequester)
+                is SubPage.TunerEditor -> TunerEditorPage(viewModel, page.inputId, panelRequester)
                 is SubPage.KeyEditor -> KeyEditorPage(viewModel, page.keyCode, panelRequester) { closePage() }
                 SubPage.ProfileName -> ProfileNamePage(viewModel, panelRequester)
                 SubPage.CleanExclusions -> CleanExclusionsPage(viewModel, panelRequester)
@@ -651,15 +654,27 @@ private fun HomePanel(viewModel: LauncherViewModel, firstRow: FocusRequester, on
 private fun InputsPanel(viewModel: LauncherViewModel, firstRow: FocusRequester, open: (SubPage) -> Unit) {
     val s by viewModel.settings.collectAsStateWithLifecycle()
     val inputs by viewModel.inputs.collectAsStateWithLifecycle()
+    val tuners by viewModel.allLiveTvInputs.collectAsStateWithLifecycle()
     PanelList {
+        // The TV's own tuners first, as on the home screen's Inputs row; each can be renamed or left off it.
+        tuners.forEachIndexed { index, tuner ->
+            val page = SubPage.TunerEditor(tuner.id)
+            ValueRow(
+                tuner.label,
+                stringResource(R.string.setting_tuner_sub, tuner.systemLabel),
+                stringResource(if (tuner.id in s.hiddenTuners) R.string.tuner_hidden else R.string.tuner_shown),
+                (if (index == 0) Modifier.focusRequester(firstRow) else Modifier).opensPage(page),
+            ) { open(page) }
+        }
         inputs.forEachIndexed { index, input ->
-            InputRow(input, (if (index == 0) Modifier.focusRequester(firstRow) else Modifier).opensPage(SubPage.InputEditor(input.id))) { open(SubPage.InputEditor(input.id)) }
+            val first = index == 0 && tuners.isEmpty()
+            InputRow(input, (if (first) Modifier.focusRequester(firstRow) else Modifier).opensPage(SubPage.InputEditor(input.id))) { open(SubPage.InputEditor(input.id)) }
         }
         ToggleRow(
             R.string.setting_auto_detect,
             R.string.setting_auto_detect_sub,
             s.autoDetectInputs,
-            if (inputs.isEmpty()) Modifier.focusRequester(firstRow) else Modifier,
+            if (inputs.isEmpty() && tuners.isEmpty()) Modifier.focusRequester(firstRow) else Modifier,
         ) { viewModel.update { setAutoDetectInputs(it) } }
         ToggleRow(R.string.setting_hide_disconnected, null, s.hideDisconnectedInputs) { viewModel.update { setHideDisconnectedInputs(it) } }
         if (inputs.isEmpty()) Note(R.string.note_no_inputs)
@@ -1188,6 +1203,28 @@ private fun InputEditorPage(viewModel: LauncherViewModel, inputId: String, first
         ValueRow(R.string.reset_detected, null, null) {
             viewModel.resetInputOverride(input)
             name = input.detectedName ?: input.portLabel
+        }
+    }
+}
+
+@Composable
+private fun TunerEditorPage(viewModel: LauncherViewModel, inputId: String, firstRow: FocusRequester) {
+    val tuners by viewModel.allLiveTvInputs.collectAsStateWithLifecycle()
+    val s by viewModel.settings.collectAsStateWithLifecycle()
+    val tuner = tuners.firstOrNull { it.id == inputId } ?: return
+    var name by remember(inputId) { mutableStateOf(tuner.label) }
+    LaunchedEffect(inputId) { runCatching { firstRow.requestFocus() } }
+    Column {
+        BasicText(stringResource(R.string.tuner_named_as, tuner.systemLabel), style = interStyle(12.sp, 500, Palette.TextSecondary))
+        Spacer(Modifier.height(12.dp))
+        FieldLabel(R.string.field_name)
+        TextInput(value = name, placeholder = tuner.systemLabel, modifier = Modifier.focusRequester(firstRow)) {
+            name = it
+            viewModel.setTunerName(tuner, it)
+        }
+        Spacer(Modifier.height(8.dp))
+        ToggleRow(R.string.tuner_show_on_home, R.string.tuner_show_on_home_sub, tuner.id !in s.hiddenTuners) {
+            viewModel.setTunerShown(tuner, it)
         }
     }
 }

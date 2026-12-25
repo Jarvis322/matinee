@@ -51,6 +51,8 @@
         <package android:name="com.tcl.airplay2" />
         <package android:name="com.realtek.airplay2" />
         <package android:name="com.google.android.apps.mediashell" />
+        <!-- Philips' TV player, whose own Watch TV screen opens the tuner there. -->
+        <package android:name="org.droidtv.playtv" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />

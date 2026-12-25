@@ -966,7 +966,7 @@ internal fun InputChip(input: HdmiInput, enabled: Boolean, isLast: Boolean, onCl
 internal fun LiveTvChip(input: LiveTvInput, showLabel: Boolean, enabled: Boolean, isLast: Boolean, onClick: () -> Unit) {
     val title = stringResource(R.string.live_tv)
     // A TV with several tuners (antenna and satellite, say) needs the TV's own name to tell them apart.
-    val detail = input.label.takeIf { showLabel && it.isNotBlank() }
+    val detail = input.label.takeIf { (showLabel || input.customName != null) && it.isNotBlank() }
     SourceChip(
         icon = R.drawable.ic_antenna,
         title = title,

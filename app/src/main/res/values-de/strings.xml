@@ -591,4 +591,10 @@
     <string name="phone_notifications_new_address">Neue Adresse</string>
     <string name="phone_notifications_turn_off">Ausschalten</string>
     <string name="notice_phone">Nachricht</string>
+    <string name="setting_tuner_sub">Live-TV · %1$s</string>
+    <string name="tuner_hidden">Ausgeblendet</string>
+    <string name="tuner_shown">Sichtbar</string>
+    <string name="tuner_named_as">Der Fernseher nennt diesen Tuner „%1$s“.</string>
+    <string name="tuner_show_on_home">Auf dem Startbildschirm zeigen</string>
+    <string name="tuner_show_on_home_sub">In der Eingänge-Zeile neben den HDMI-Eingängen</string>
 </resources>

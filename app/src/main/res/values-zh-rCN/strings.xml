@@ -588,4 +588,10 @@
     <string name="phone_notifications_new_address">新地址</string>
     <string name="phone_notifications_turn_off">关闭</string>
     <string name="notice_phone">消息</string>
+    <string name="setting_tuner_sub">直播电视 · %1$s</string>
+    <string name="tuner_hidden">已隐藏</string>
+    <string name="tuner_shown">显示</string>
+    <string name="tuner_named_as">电视将此调谐器称为“%1$s”。</string>
+    <string name="tuner_show_on_home">在主屏幕上显示</string>
+    <string name="tuner_show_on_home_sub">显示在输入行中，HDMI 输入旁边</string>
 </resources>

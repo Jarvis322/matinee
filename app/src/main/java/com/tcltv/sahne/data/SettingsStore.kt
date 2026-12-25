@@ -78,6 +78,8 @@ data class LauncherSettings(
     val autoDetectInputs: Boolean = true,
     val hideDisconnectedInputs: Boolean = true,
     val inputOverrides: Map<String, InputOverride> = emptyMap(),
+    /** Built-in tuners left off the home screen's Inputs row. */
+    val hiddenTuners: Set<String> = emptySet(),
     val appOrder: List<String> = emptyList(),
     val hiddenApps: Set<String> = emptySet(),
     val shownApps: Set<String> = emptySet(),
@@ -148,6 +150,7 @@ class SettingsStore(private val context: Context) {
         val weatherRefreshMinutes = intPreferencesKey("weather_refresh_minutes")
         val autoDetectInputs = booleanPreferencesKey("auto_detect_inputs")
         val hideDisconnectedInputs = booleanPreferencesKey("hide_disconnected_inputs")
+        val hiddenTuners = stringSetPreferencesKey("hidden_tuners")
         val appOrder = stringPreferencesKey("app_order")
         val hiddenApps = stringSetPreferencesKey("hidden_apps")
         val shownApps = stringSetPreferencesKey("shown_apps")
@@ -236,6 +239,7 @@ class SettingsStore(private val context: Context) {
             autoDetectInputs = this[Keys.autoDetectInputs] ?: defaults.autoDetectInputs,
             hideDisconnectedInputs = this[Keys.hideDisconnectedInputs] ?: defaults.hideDisconnectedInputs,
             inputOverrides = overrides,
+            hiddenTuners = this[Keys.hiddenTuners] ?: defaults.hiddenTuners,
             appOrder = this[Keys.appOrder]?.split(',')?.filter { it.isNotBlank() } ?: defaults.appOrder,
             hiddenApps = this[Keys.hiddenApps] ?: defaults.hiddenApps,
             shownApps = this[Keys.shownApps] ?: defaults.shownApps,
@@ -311,6 +315,11 @@ class SettingsStore(private val context: Context) {
     suspend fun setWeatherRefreshMinutes(value: Int) = edit { it[Keys.weatherRefreshMinutes] = value }
     suspend fun setAutoDetectInputs(value: Boolean) = edit { it[Keys.autoDetectInputs] = value }
     suspend fun setHideDisconnectedInputs(value: Boolean) = edit { it[Keys.hideDisconnectedInputs] = value }
+
+    suspend fun setTunerHidden(inputId: String, hidden: Boolean) = edit {
+        val current = it[Keys.hiddenTuners].orEmpty()
+        it[Keys.hiddenTuners] = if (hidden) current + inputId else current - inputId
+    }
 
     suspend fun setInputOverride(inputId: String, name: String?, logo: DeviceLogo?) = edit {
         val nameKey = stringPreferencesKey(Keys.INPUT_NAME_PREFIX + inputId)

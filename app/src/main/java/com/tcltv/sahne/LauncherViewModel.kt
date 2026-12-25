@@ -439,8 +439,21 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch { tmdbArtwork.clear() }
     }
 
-    val liveTvInputs: StateFlow<List<LiveTvInput>> = liveTvCatalog.tuners
-        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    /** Every built-in tuner with the name given in Settings, hidden ones included, for the Inputs settings. */
+    val allLiveTvInputs: StateFlow<List<LiveTvInput>> = combine(liveTvCatalog.tuners, settings) { tuners, s ->
+        tuners.map { it.copy(customName = s.inputOverrides[it.id]?.name) }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** The tuners on the home screen's Inputs row. */
+    val liveTvInputs: StateFlow<List<LiveTvInput>> = combine(allLiveTvInputs, settings) { tuners, s ->
+        tuners.filter { it.id !in s.hiddenTuners }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    fun setTunerName(input: LiveTvInput, name: String) = update {
+        setInputOverride(input.id, name.takeIf { it.isNotBlank() && it.trim() != input.systemLabel }, null)
+    }
+
+    fun setTunerShown(input: LiveTvInput, shown: Boolean) = update { setTunerHidden(input.id, !shown) }
 
     fun openLiveTv(input: LiveTvInput) = switchTo(liveTvCatalog.tunerIntent(input))
 

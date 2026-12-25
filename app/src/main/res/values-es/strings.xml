@@ -594,4 +594,10 @@
     <string name="phone_notifications_new_address">Nueva dirección</string>
     <string name="phone_notifications_turn_off">Apagar</string>
     <string name="notice_phone">Mensaje</string>
+    <string name="setting_tuner_sub">TV en directo · %1$s</string>
+    <string name="tuner_hidden">Oculto</string>
+    <string name="tuner_shown">Visible</string>
+    <string name="tuner_named_as">La TV llama a este sintonizador «%1$s».</string>
+    <string name="tuner_show_on_home">Mostrar en la pantalla de inicio</string>
+    <string name="tuner_show_on_home_sub">En la fila de entradas, junto a las HDMI</string>
 </resources>

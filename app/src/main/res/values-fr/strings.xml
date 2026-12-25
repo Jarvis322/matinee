@@ -594,4 +594,10 @@
     <string name="phone_notifications_new_address">Nouvelle adresse</string>
     <string name="phone_notifications_turn_off">Désactiver</string>
     <string name="notice_phone">Message</string>
+    <string name="setting_tuner_sub">TV en direct · %1$s</string>
+    <string name="tuner_hidden">Masqué</string>
+    <string name="tuner_shown">Affiché</string>
+    <string name="tuner_named_as">La TV appelle ce tuner « %1$s ».</string>
+    <string name="tuner_show_on_home">Afficher sur l’écran d’accueil</string>
+    <string name="tuner_show_on_home_sub">Dans la rangée des entrées, à côté des HDMI</string>
 </resources>
