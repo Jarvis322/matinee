@@ -29,9 +29,10 @@ class HomeKeyWatchdog : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         scope.launch {
             HomeKeyGuard(this@HomeKeyWatchdog).repairIfNeeded()
-            // A content-triggered job runs once; it waits for the next change only when scheduled again.
-            scheduleSettingWatch(this@HomeKeyWatchdog)
             jobFinished(params, false)
+            // A content-triggered job runs once, so it is scheduled again for the next change. While it runs it still
+            // counts as pending, hence the forced schedule after it has finished.
+            scheduleSettingWatch(this@HomeKeyWatchdog, replace = params.jobId == SETTING_JOB_ID)
         }
         return true
     }
@@ -64,9 +65,9 @@ class HomeKeyWatchdog : JobService() {
         }
 
         /** Not persisted, since Android doesn't allow that for content triggers; the periodic job and Matinee renew it. */
-        private fun scheduleSettingWatch(context: Context) {
+        private fun scheduleSettingWatch(context: Context, replace: Boolean = false) {
             val scheduler = context.getSystemService(JobScheduler::class.java) ?: return
-            if (scheduler.getPendingJob(SETTING_JOB_ID) != null) return
+            if (!replace && scheduler.getPendingJob(SETTING_JOB_ID) != null) return
             val setting = Settings.Secure.getUriFor(Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES)
             scheduler.schedule(
                 JobInfo.Builder(SETTING_JOB_ID, ComponentName(context, HomeKeyWatchdog::class.java))
