@@ -208,7 +208,18 @@ class HomeKeyService : AccessibilityService() {
         // The Home key and the home window it brings up arrive together; one launch is enough.
         if (now - lastOpenedAt < REOPEN_GUARD_MS) return
         lastOpenedAt = now
-        startActivity(matineeIntent().putExtra(MainActivity.EXTRA_HOME_PRESSED, homePressed))
+        startMatinee(homePressed, retry = true)
+    }
+
+    private fun startMatinee(homePressed: Boolean, retry: Boolean) {
+        try {
+            startActivity(matineeIntent().putExtra(MainActivity.EXTRA_HOME_PRESSED, homePressed))
+        } catch (e: RuntimeException) {
+            // Some Android 11 TVs throw from the system side while their own home screen is still coming up, which
+            // would otherwise take the whole app down; a moment later the same call goes through.
+            Log.w(TAG, "Matinee could not be opened: ${e.message}")
+            if (retry) handler.postDelayed({ startMatinee(homePressed, retry = false) }, RETRY_DELAY_MS)
+        }
     }
 
     private fun stockHomeActivities(): Set<ComponentName> {
@@ -241,6 +252,7 @@ class HomeKeyService : AccessibilityService() {
         private const val TAG = "HomeKeyService"
         private const val NO_KEY = -1
         private const val REOPEN_GUARD_MS = 1_000L
+        private const val RETRY_DELAY_MS = 500L
         private const val BOOT_WINDOW_MS = 2 * 60_000L
         private const val DOUBLE_PRESS_MS = 300L
         private const val LEARN_WINDOW_MS = 15_000L
