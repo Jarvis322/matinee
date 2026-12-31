@@ -9,11 +9,14 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.util.Log
 import androidx.core.content.ContextCompat
 import com.tcltv.sahne.R
 
 /** Keeps the AirPlay receiver running while Matinee is not in front, so phones can still find the TV. */
 class AirPlayService : Service() {
+
+    private var foreground = false
 
     override fun onCreate() {
         super.onCreate()
@@ -27,16 +30,32 @@ class AirPlayService : Service() {
             .setContentText(getString(R.string.airplay_notification_text))
             .setOngoing(true)
             .build()
-        if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
+        foreground = try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+            refused = false
+            true
+        } catch (e: IllegalStateException) {
+            // Android 12+ refuses a foreground service started while Matinee is in the background; Matinee starts it
+            // again the next time its home screen opens.
+            Log.w(TAG, "not allowed to run in the foreground now: ${e.message}")
+            refused = true
+            false
         }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (!foreground) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         AirPlayReceiver.get(this).start(intent?.getStringExtra(EXTRA_NAME) ?: DEFAULT_NAME)
-        return START_STICKY
+        // Not restarted by Android after the process is killed: that restart happens in the background, where Android
+        // 12+ no longer lets it run in the foreground. Matinee starts it again when its home screen opens.
+        return START_NOT_STICKY
     }
 
     override fun onDestroy() {
@@ -47,6 +66,12 @@ class AirPlayService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        /** Set when Android refused to run the service in the foreground, so the home screen can start it again. */
+        @Volatile
+        var refused = false
+            private set
+
+        private const val TAG = "AirPlayService"
         private const val CHANNEL = "airplay"
         private const val NOTIFICATION_ID = 7
         private const val EXTRA_NAME = "name"
@@ -82,7 +107,16 @@ class AirPlayService : Service() {
 
         fun setRunning(context: Context, running: Boolean, name: String) {
             val intent = Intent(context, AirPlayService::class.java).putExtra(EXTRA_NAME, name)
-            if (running) ContextCompat.startForegroundService(context, intent) else context.stopService(intent)
+            if (!running) {
+                context.stopService(intent)
+                return
+            }
+            try {
+                ContextCompat.startForegroundService(context, intent)
+            } catch (e: IllegalStateException) {
+                Log.w(TAG, "not allowed to start now: ${e.message}")
+                refused = true
+            }
         }
     }
 }

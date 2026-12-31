@@ -1039,6 +1039,15 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
+    /** Android 12+ may refuse a foreground service started from the background; now Matinee is in front it is allowed. */
+    private fun restartRefusedServices() {
+        val s = settings.value
+        if (s.airplayReceiver && AirPlayService.refused) {
+            AirPlayService.setRunning(getApplication(), true, AirPlayService.receiverName(getApplication()))
+        }
+        if (s.phoneNotifications && PhoneNotificationService.refused) PhoneNotificationService.setRunning(getApplication(), true)
+    }
+
     fun onHomeResumed() {
         receiverRefresh.value++
         _notificationAccess.value = hasNotificationAccess()
@@ -1046,6 +1055,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         // With Automatic ADB set up, a stopped or switched-off Home button is turned back on without asking.
         viewModelScope.launch { homeKeyGuard.repairIfNeeded() }
         viewModelScope.launch { SelfUpdater.checkIfDue(getApplication()) }
+        restartRefusedServices()
         memoryPollJob?.cancel()
         memoryPollJob = viewModelScope.launch {
             updateMemory(freshMemory())
