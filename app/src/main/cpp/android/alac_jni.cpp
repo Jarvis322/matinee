@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+#include <vector>
+
 #include "ALACBitUtilities.h"
 #include "ALACDecoder.h"
 
@@ -15,6 +17,8 @@ const uint8_t kMagicCookie[] = {0x00, 0x00, 0x00, 0x24, 0x61, 0x6c, 0x61, 0x63, 
                                 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xac, 0x44};
 const uint32_t kSamplesPerFrame = 352;
 const uint32_t kChannels = 2;
+// Beyond the frame's own length: the few bytes a single 32-bit read reaches past its starting byte.
+const size_t kReadSlack = 16;
 
 }  // namespace
 
@@ -41,13 +45,17 @@ Java_com_tcltv_sahne_airplay_AlacDecoder_decode(JNIEnv *env, jobject, jlong hand
     auto *decoder = reinterpret_cast<ALACDecoder *>(handle);
     if (!decoder) return nullptr;
     jsize length = env->GetArrayLength(frame);
-    jbyte *input = env->GetByteArrayElements(frame, nullptr);
+    // dyn_decomp bounds its reads by the whole frame's size but counts from the current position, so a damaged frame
+    // can send it up to a frame's length past the end (a SIGSEGV seen in Play vitals). The zeroed tail keeps those
+    // reads inside memory we own; the decoded result of such a frame is noise, so it is dropped below.
+    std::vector<uint8_t> input(static_cast<size_t>(length) * 2 + kReadSlack, 0);
+    env->GetByteArrayRegion(frame, 0, length, reinterpret_cast<jbyte *>(input.data()));
     BitBuffer bits;
-    BitBufferInit(&bits, reinterpret_cast<uint8_t *>(input), static_cast<uint32_t>(length));
+    BitBufferInit(&bits, input.data(), static_cast<uint32_t>(length));
     uint8_t pcm[kSamplesPerFrame * kChannels * 2];
     uint32_t samples = 0;
     int32_t status = decoder->Decode(&bits, pcm, kSamplesPerFrame, kChannels, &samples);
-    env->ReleaseByteArrayElements(frame, input, JNI_ABORT);
+    if (bits.cur > bits.end) return nullptr;
     if (status != 0 || samples == 0) return nullptr;
     jsize bytes = static_cast<jsize>(samples * kChannels * 2);
     jbyteArray output = env->NewByteArray(bytes);
